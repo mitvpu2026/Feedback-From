@@ -11,7 +11,7 @@ const PROD = process.env.NODE_ENV === 'production';
 const ADMIN_ID = (process.env.ADMIN_ID || 'admin').trim().toLowerCase();
 const ADMIN_PW = process.env.ADMIN_PASSWORD || '';
 if (ADMIN_PW.length < 12) { console.error('Set ADMIN_PASSWORD (at least 12 characters).'); process.exit(1); }
-const MIN = 5, NQ = QS.length, WIN = 15 * 60e3;
+const MIN = 1, NQ = QS.length, WIN = 15 * 60e3;
 const catIdx = Object.fromEntries(CATS.map(c => [c.k, QS.map((q, i) => q[0] === c.k ? i : -1).filter(i => i >= 0)]));
 
 const log = o => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }));
@@ -214,7 +214,7 @@ async function summary() {
   for (const c of COURSES) {
     const t = tot[c.sem] || 0, f = filled[c.code] || 0, R = byCourse[c.code] || [], n = R.length;
     P.push([c.sem, c.code, c.title, c.instructor, t, f, Math.max(t - f, 0), t ? f1(f / t * 100) : '0.0']);
-    const hide = !closed ? 'After window closes' : n < MIN ? `Hidden (<${MIN})` : null;
+    const hide = !closed ? 'After window closes' : n < MIN ? 'No responses' : null;
     if (hide) { S.push([c.sem, c.code, c.title, c.instructor, n, ...CATS.map(() => hide), hide]); continue; }
     let overall = 0;
     const cell = CATS.map(k => {

@@ -207,7 +207,7 @@ export default function AdminView() {
   const ticks = hasRatings ? [0, 25, 50, 75, 100] : [0, data.min, maxV];
   const plotTitle = hasRatings
     ? 'Overall subject rating (%)'
-    : `Responses collected (dashed line = ${data.min} minimum to publish)`;
+    : 'Responses collected';
 
   const q = studentFilter.trim().toLowerCase();
   const allStudents = (data.ST || []).slice(1);
@@ -302,14 +302,14 @@ export default function AdminView() {
       </div>
 
       <div className="panel">
-        <h2>2. Subject ratings <span>minimum {data.min} responses</span></h2>
+        <h2>2. Subject ratings</h2>
         {S.length > 0 && (
           <div className="plot-wrap">
             <div className="plot-title">{plotTitle}</div>
             <svg viewBox={`0 0 ${W} ${H}`} className="plot" role="img" aria-label={plotTitle}>
               {ticks.map(v => {
                 const x = L + (v / maxV) * pw;
-                const isDash = !hasRatings && v === data.min;
+                const isDash = false;
                 return (
                   <g key={v}>
                     <line
@@ -331,7 +331,7 @@ export default function AdminView() {
                 const rawLbl = `${r[1]} ${r[2]}`;
                 const lbl = rawLbl.slice(0, 26) + (rawLbl.length > 26 ? '\u2026' : '');
                 const valTxt = hasRatings
-                  ? (/^\d/.test(r[10]) ? `${r[10]}% (${r[4]})` : `<${data.min} (${r[4]})`)
+                  ? (/^\d/.test(r[10]) ? `${r[10]}% (${r[4]})` : `0 (${r[4]})`)
                   : `${r[4]} resp`;
                 const fill = hasRatings
                   ? (/^\d/.test(r[10]) ? 'var(--m)' : '#d9cece')

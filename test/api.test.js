@@ -188,10 +188,10 @@ describe('reports: scoring, anonymity, small groups', () => {
     assert.deepEqual(r.slice(5), ['100.0', '20.0', '20.0', '20.0', '20.0', '28.0']);
   });
 
-  it('courses with fewer than 5 responses are hidden, with no responses likewise', async () => {
+  it('courses with 1+ responses are published after close; courses with 0 responses show No responses', async () => {
     const d = (await s.call('adm', '/api/admin/summary')).body;
-    assert.match(row(d, 'SC3444')[5], /Hidden/);
-    assert.match(row(d, 'SC3313')[5], /Hidden/);
+    assert.match(row(d, 'SC3444')[5], /^\d/);
+    assert.match(row(d, 'SC3313')[5], /No responses/);
     assert.equal(row(d, 'SC3444')[4], 4);
   });
 

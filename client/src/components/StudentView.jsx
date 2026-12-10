@@ -265,7 +265,7 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
                 <span className="cm" style={{ fontSize: 13 }}>Instructor: <b>{activeCourse.instructor}</b></span>
               </div>
               <div className="notice">
-                Responses are anonymous. Admins see only course averages, only after the feedback window closes, and only when 5 or more students have responded.
+                Responses are anonymous. Admins see only course averages, and only after the feedback window closes.
               </div>
               <div className="stk">
                 <div className="legend">
