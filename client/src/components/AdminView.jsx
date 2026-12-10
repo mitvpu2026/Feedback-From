@@ -68,6 +68,9 @@ export default function AdminView() {
 
   const [confirmClose, setConfirmClose] = useState(false);
   const [confirmReopen, setConfirmReopen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearMsg, setClearMsg] = useState('');
   const [studentFilter, setStudentFilter] = useState('');
   const [semFilter, setSemFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -149,6 +152,22 @@ export default function AdminView() {
     try { await api('/api/admin/reopen', {}); } catch {}
     setConfirmReopen(false);
     await loadSummary();
+  }
+
+  async function handleClearFeedback() {
+    setClearing(true);
+    setClearMsg('');
+    try {
+      await api('/api/admin/clear-feedback', {});
+      setConfirmClear(false);
+      await loadSummary();
+      setClearMsg('All feedback and ratings have been deleted.');
+    } catch (ex) {
+      if (ex.status === 401) return loadSummary('Your session expired. Please sign in again.');
+      setClearMsg(ex.message);
+    } finally {
+      setClearing(false);
+    }
   }
 
   if (loading) return <div className="panel loading">Loading&hellip;</div>;
@@ -278,6 +297,24 @@ export default function AdminView() {
             </div>
           </>
         )}
+        <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+          {!confirmClear ? (
+            <button className="btn danger" id="clear-fb" onClick={() => { setConfirmClear(true); setClearMsg(''); }}>
+              Delete all feedback
+            </button>
+          ) : (
+            <>
+              <span className="err">Delete all submitted feedback and ratings? Students on the roster will remain.</span>{' '}
+              <button className="btn danger pri" id="yes-clear" disabled={clearing} onClick={handleClearFeedback}>
+                {clearing ? 'Deleting\u2026' : 'Yes, delete all feedback'}
+              </button>{' '}
+              <button className="btn" id="no-clear" disabled={clearing} onClick={() => setConfirmClear(false)}>
+                Cancel
+              </button>
+            </>
+          )}
+          {clearMsg && <div className="notice" style={{ marginTop: 10 }}>{clearMsg}</div>}
+        </div>
       </div>
 
       <div className="panel">

@@ -18,6 +18,7 @@ describe('authentication and authorization', () => {
       ['/api/admin/summary'],
       ['/api/admin/close', {}],
       ['/api/admin/reopen', {}],
+      ['/api/admin/clear-feedback', {}],
       ['/api/admin/change-password', {}],
       ['/api/admin/participation.csv'],
       ['/api/admin/rating_summary.csv']
@@ -223,6 +224,13 @@ describe('account management', () => {
     assert.equal((await s.call('adm', '/api/admin/change-password', { current: ADMIN_PW, next: newAdminPw })).status, 200);
     assert.equal((await s.call('adm2', '/api/admin/login', { id: ADMIN_ID, password: ADMIN_PW })).status, 401);
     assert.equal((await s.call('adm2', '/api/admin/login', { id: ADMIN_ID, password: newAdminPw })).status, 200);
+  });
+
+  it('admin can delete all feedback while keeping roster intact', async () => {
+    assert.equal((await s.call('adm', '/api/admin/clear-feedback', {})).status, 200);
+    const d = (await s.call('adm', '/api/admin/summary')).body;
+    assert.equal(d.P.find(r => r[1] === 'SC3211')[5], 0);
+    assert.ok(d.roster > 0);
   });
 
   it('sign out ends the session', async () => {
