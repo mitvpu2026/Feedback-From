@@ -34,7 +34,6 @@ async function connect(uri = MONGODB_URI, dbName = MONGODB_DB) {
 async function ensureIndexes() {
   await Promise.all([
     collections.roster.createIndex({ prn: 1 }, { unique: true }),
-    collections.roster.createIndex({ email: 1 }, { sparse: true }),
     collections.roster.createIndex({ sem: 1 }),
     collections.submissions.createIndex({ prn: 1, course: 1 }, { unique: true }),
     collections.submissions.createIndex({ course: 1 }),

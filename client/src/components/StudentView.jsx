@@ -222,7 +222,7 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
             <div className="panel">
               <h2>Delete my account</h2>
               <p>
-                This removes your PRN, access code and the record of which courses you submitted. Ratings you already
+                This removes your PRN, password and the record of which courses you submitted. Ratings you already
                 submitted stay, because they are anonymous and cannot be linked to you. You cannot sign in again unless
                 the department adds you back.
               </p>
