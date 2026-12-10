@@ -27,16 +27,8 @@ async function page(opts = {}) {
 
 async function signIn(pg, prn) {
   await pg.goto(s.base);
-  await pg.fill('#email', `${prn}@example.com`);
   await pg.fill('#prn', prn);
-  await pg.fill('#name', 'Test Student');
-  await pg.selectOption('#sem', 'V');
-  await pg.click('#go1');
-  await pg.waitForSelector('#otp');
-  const noticeText = await pg.innerText('.notice');
-  const m = noticeText.match(/Dev OTP:\s*(\d{6})/);
-  assert.ok(m, 'Dev OTP should be shown in test mode');
-  await pg.fill('#otp', m[1]);
+  await pg.fill('#spw', s.creds[prn] || 'password');
   await pg.click('#go1');
   await pg.waitForSelector('.cl');
 }
@@ -53,18 +45,13 @@ const axeScan = async (pg, label) => {
 };
 
 describe('student flow', () => {
-  it('validates the sign-in form and rejects a wrong OTP with a clear message', async () => {
+  it('validates the sign-in form and rejects a wrong password with a clear message', async () => {
     const pg = await page();
     await pg.goto(s.base);
     await pg.click('#go1');
-    assert.match(await pg.innerText('#e1'), /valid email/);
-    await pg.fill('#email', 'e2e-a@example.com');
+    assert.match(await pg.innerText('#e1'), /PRN/);
     await pg.fill('#prn', 'e2e-a');
-    await pg.fill('#name', 'Test Student');
-    await pg.selectOption('#sem', 'V');
-    await pg.click('#go1');
-    await pg.waitForSelector('#otp');
-    await pg.fill('#otp', '000000');
+    await pg.fill('#spw', 'wrong-pass');
     await pg.click('#go1');
     await pg.waitForSelector('#e1:has-text("Invalid")');
     assert.deepEqual(pg.errors.filter(e => !/40[13]/.test(e)), []);

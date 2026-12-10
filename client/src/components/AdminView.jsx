@@ -60,15 +60,6 @@ export default function AdminView() {
   const [pwMsg, setPwMsg] = useState(null);
   const [changingPw, setChangingPw] = useState(false);
 
-  const [smtpHost, setSmtpHost] = useState('smtp.office365.com');
-  const [smtpPort, setSmtpPort] = useState('587');
-  const [smtpUser, setSmtpUser] = useState('');
-  const [smtpPass, setSmtpPass] = useState('');
-  const [smtpFrom, setSmtpFrom] = useState('');
-  const [smtpHasPass, setSmtpHasPass] = useState(false);
-  const [smtpMsg, setSmtpMsg] = useState(null);
-  const [savingSmtp, setSavingSmtp] = useState(false);
-
   const [confirmClose, setConfirmClose] = useState(false);
   const [confirmReopen, setConfirmReopen] = useState(false);
   const [studentFilter, setStudentFilter] = useState('');
@@ -82,14 +73,6 @@ export default function AdminView() {
       const d = await api('/api/admin/summary');
       setData(d);
       setNeedLogin(false);
-      try {
-        const s = await api('/api/admin/smtp');
-        setSmtpHost(s.host || 'smtp.office365.com');
-        setSmtpPort(String(s.port || 587));
-        setSmtpUser(s.user || '');
-        setSmtpFrom(s.from || '');
-        setSmtpHasPass(Boolean(s.hasPassword));
-      } catch {}
     } catch (ex) {
       if (ex.status === 401) {
         setNeedLogin(true);
@@ -141,30 +124,6 @@ export default function AdminView() {
       setPwMsg({ error: ex.message });
     } finally {
       setChangingPw(false);
-    }
-  }
-
-  async function handleSaveSmtp(e) {
-    e.preventDefault();
-    setSavingSmtp(true);
-    setSmtpMsg(null);
-    try {
-      const r = await api('/api/admin/smtp', {
-        host: smtpHost.trim(),
-        port: Number(smtpPort),
-        secure: Number(smtpPort) === 465,
-        user: smtpUser.trim(),
-        pass: smtpPass,
-        from: smtpFrom.trim()
-      });
-      setSmtpPass('');
-      setSmtpHasPass(Boolean(r.hasPassword));
-      setSmtpMsg({ ok: 'Outlook SMTP settings saved. OTP emails will now use these credentials.' });
-    } catch (ex) {
-      if (ex.status === 401) return loadSummary('Your session expired. Please sign in again.');
-      setSmtpMsg({ error: ex.message });
-    } finally {
-      setSavingSmtp(false);
     }
   }
 
@@ -508,61 +467,6 @@ export default function AdminView() {
         </button>
         {pwMsg?.error && <div className="err" role="alert">{pwMsg.error}</div>}
         {pwMsg?.ok && <div className="notice" style={{ marginTop: 10 }}>{pwMsg.ok}</div>}
-      </form>
-
-      <form className="panel" onSubmit={handleSaveSmtp}>
-        <h2>Outlook SMTP settings <span>{smtpHasPass ? 'Password saved' : 'Not configured'}</span></h2>
-        <div className="row2">
-          <label className="f">
-            SMTP Host
-            <input value={smtpHost} onChange={e => setSmtpHost(e.target.value)} maxLength={120} />
-          </label>
-          <label className="f" style={{ maxWidth: 140 }}>
-            Port
-            <input type="number" value={smtpPort} onChange={e => setSmtpPort(e.target.value)} min={1} max={65535} />
-          </label>
-        </div>
-        <label className="f" style={{ maxWidth: 400 }}>
-          Outlook Email (SMTP User)
-          <input
-            type="email"
-            autoComplete="off"
-            value={smtpUser}
-            onChange={e => setSmtpUser(e.target.value)}
-            placeholder="you@outlook.com"
-            maxLength={120}
-          />
-        </label>
-        <label className="f" style={{ maxWidth: 400 }}>
-          Password / App Password
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={smtpPass}
-            onChange={e => setSmtpPass(e.target.value)}
-            placeholder={smtpHasPass ? 'Saved (leave blank to keep)' : 'Enter Outlook password or app password'}
-            maxLength={200}
-          />
-        </label>
-        <label className="f" style={{ maxWidth: 400 }}>
-          From Email (optional)
-          <input
-            type="email"
-            autoComplete="off"
-            value={smtpFrom}
-            onChange={e => setSmtpFrom(e.target.value)}
-            placeholder="Defaults to SMTP User"
-            maxLength={120}
-          />
-        </label>
-        <button className="btn pri" type="submit" disabled={savingSmtp}>
-          {savingSmtp ? 'Saving\u2026' : 'Save SMTP settings'}
-        </button>
-        {smtpMsg?.error && <div className="err" role="alert">{smtpMsg.error}</div>}
-        {smtpMsg?.ok && <div className="notice" style={{ marginTop: 10 }}>{smtpMsg.ok}</div>}
-        <p className="note" style={{ marginTop: 10 }}>
-          Credentials are stored in the server database and never shown back in the browser. For Outlook accounts with 2FA, use an App Password.
-        </p>
       </form>
     </>
   );

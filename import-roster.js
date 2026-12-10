@@ -1,7 +1,6 @@
 'use strict';
 const fs = require('fs');
-const crypto = require('crypto');
-const { connect, col, hashCode, newCode: gen, close } = require('./db');
+const { connect, col, hashPasswordRecord, DEFAULT_PASSWORD, close } = require('./db');
 const sems = new Set(require('./courses.json').map(c => c.sem));
 
 const file = process.argv[2], reset = process.argv.includes('--reset');
@@ -28,10 +27,11 @@ if (!hasName && header !== 'prn,sem') {
     if (!/^[a-z0-9._@-]{3,40}$/.test(prn) || !sems.has(s)) { bad++; console.error('Skipped invalid row: ' + l); continue; }
     const existing = await roster.findOne({ prn }, { projection: { _id: 1 } });
     if (existing && !reset) { skipped++; continue; }
-    const code = gen(), salt = crypto.randomBytes(16).toString('hex');
+    const code = DEFAULT_PASSWORD;
+    const { salt, code_hash } = hashPasswordRecord(code);
     await roster.updateOne(
       { prn },
-      { $set: { prn, name, sem: s, salt, code_hash: hashCode(code, salt).toString('hex') } },
+      { $set: { prn, name, sem: s, salt, code_hash } },
       { upsert: true }
     );
     out.push(`${prn},${s},${code}`);

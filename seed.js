@@ -1,7 +1,7 @@
 'use strict';
 if (process.env.NODE_ENV === 'production') { console.error('Refusing to seed in production.'); process.exit(1); }
 const crypto = require('crypto');
-const { connect, col, hashCode, newCode, save, close } = require('./db');
+const { connect, col, hashPasswordRecord, DEFAULT_PASSWORD, save, close } = require('./db');
 const COURSES = require('./courses.json');
 
 (async () => {
@@ -12,11 +12,11 @@ const COURSES = require('./courses.json');
   for (const sem of ['III', 'V']) {
     for (let i = 1; i <= 20; i++) {
       const prn = `demo-${sem.toLowerCase()}-${String(i).padStart(2, '0')}`;
-      const code = newCode();
-      const salt = crypto.randomBytes(16).toString('hex');
+      const code = DEFAULT_PASSWORD;
+      const { salt, code_hash } = hashPasswordRecord(code);
       const res = await roster.updateOne(
         { prn },
-        { $setOnInsert: { prn, name: '', sem, salt, code_hash: hashCode(code, salt).toString('hex') } },
+        { $setOnInsert: { prn, name: '', sem, salt, code_hash } },
         { upsert: true }
       );
       if (res.upsertedCount) out.push({ prn, sem, code });

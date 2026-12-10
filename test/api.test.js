@@ -26,16 +26,14 @@ describe('authentication and authorization', () => {
     }
   });
 
-  it('rejects wrong OTP, unknown email, and semester mismatch', async () => {
-    const r1 = await s.call('bad1', '/api/login/request-otp', { email: 'v001@example.com', prn: 'v001', name: 'Test One', sem: 'V' });
-    assert.equal(r1.status, 200);
-    assert.equal((await s.call('bad1', '/api/login/verify-otp', { email: 'v001@example.com', otp: '000000' })).status, 401);
-    assert.equal((await s.call('bad2', '/api/login/verify-otp', { email: 'nobody@example.com', otp: '123456' })).status, 401);
-    assert.equal((await s.call('bad3', '/api/login/request-otp', { email: 'v001@example.com', prn: 'v001', name: 'Test One', sem: 'III' })).status, 401);
+  it('rejects wrong password, missing password, and unknown PRN', async () => {
+    assert.equal((await s.call('bad1', '/api/login', { prn: 'v001', password: 'wrong' })).status, 401);
+    assert.equal((await s.call('bad2', '/api/login', { prn: 'nobody', password: 'password' })).status, 401);
+    assert.equal((await s.call('bad3', '/api/login', { prn: 'v001', password: '' })).status, 400);
   });
 
-  it('OTP login sets an HttpOnly SameSite=Strict cookie and returns only the student\'s own semester courses', async () => {
-    const r = await login(s, V(1), 'V', 'Student One');
+  it('PRN login sets an HttpOnly SameSite=Strict cookie and returns only the student\'s own semester courses', async () => {
+    const r = await login(s, V(1));
     assert.equal(r.status, 200);
     assert.match(r.setCookie, /HttpOnly/);
     assert.match(r.setCookie, /SameSite=Strict/);
@@ -45,7 +43,6 @@ describe('authentication and authorization', () => {
 
   it('a student session cannot open admin routes', async () => {
     assert.equal((await s.call(V(1), '/api/admin/summary')).status, 401);
-    assert.equal((await s.call(V(1), '/api/admin/smtp')).status, 401);
   });
 
   it('wrong admin ID or password is rejected, right one accepted', async () => {
@@ -57,17 +54,17 @@ describe('authentication and authorization', () => {
 
 describe('request hardening', () => {
   it('writes without an Origin header or from another origin are blocked (403)', async () => {
-    assert.equal((await s.call('x', '/api/login/request-otp', { email: 'x@example.com' }, { noOrigin: true })).status, 403);
-    assert.equal((await s.call('x', '/api/login/request-otp', { email: 'x@example.com' }, { origin: 'https://evil.example' })).status, 403);
+    assert.equal((await s.call('x', '/api/login', { prn: 'v001' }, { noOrigin: true })).status, 403);
+    assert.equal((await s.call('x', '/api/login', { prn: 'v001' }, { origin: 'https://evil.example' })).status, 403);
   });
 
   it('non-JSON writes are rejected (415) and malformed JSON gives 400', async () => {
-    assert.equal((await s.call('x', '/api/login/request-otp', 'prn=a', { contentType: 'application/x-www-form-urlencoded' })).status, 415);
-    assert.equal((await s.call('x', '/api/login/request-otp', '{bad')).status, 400);
+    assert.equal((await s.call('x', '/api/login', 'prn=a', { contentType: 'application/x-www-form-urlencoded' })).status, 415);
+    assert.equal((await s.call('x', '/api/login', '{bad')).status, 400);
   });
 
   it('oversized bodies are rejected', async () => {
-    assert.equal((await s.call('x', '/api/login/request-otp', { email: 'a@b.com', name: 'x'.repeat(30000) })).status, 400);
+    assert.equal((await s.call('x', '/api/login', { prn: 'v001', password: 'x'.repeat(30000) })).status, 400);
   });
 
   it('sends security headers and hides the framework', async () => {
@@ -101,7 +98,7 @@ describe('request hardening', () => {
 describe('submitting feedback', () => {
   before(async () => {
     for (let i = 1; i <= 12; i++) await login(s, V(i));
-    await login(s, 't001', 'III');
+    await login(s, 't001');
   });
 
   it('rejects bad answers (length, range, type, missing)', async () => {

@@ -2,14 +2,8 @@ import React, { useState, useRef } from 'react';
 import { api } from '../api';
 
 export default function StudentView({ qs, me, setMe, note, setNote }) {
-  const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [devOtp, setDevOtp] = useState('');
-
   const [prn, setPrn] = useState('');
-  const [name, setName] = useState('');
-  const [sem, setSem] = useState('');
+  const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
   const [invalidField, setInvalidField] = useState('');
   const [signingIn, setSigningIn] = useState(false);
@@ -26,83 +20,35 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
   const [submitErr, setSubmitErr] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const emailRef = useRef(null);
-  const otpRef = useRef(null);
   const prnRef = useRef(null);
-  const nameRef = useRef(null);
-  const semRef = useRef(null);
+  const pwRef = useRef(null);
   const formRef = useRef(null);
 
-  function validateIdentity() {
-    const em = email.trim().toLowerCase();
+  async function handleLogin(e) {
+    e.preventDefault();
     const p = prn.trim();
-    const n = name.trim();
     setInvalidField('');
-    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(em)) {
-      setInvalidField('email');
-      setErr('Enter a valid email address.');
-      emailRef.current?.focus();
-      return null;
-    }
     if (!/^[a-z0-9._@-]{3,40}$/i.test(p)) {
       setInvalidField('prn');
       setErr('Enter your PRN (letters and numbers only).');
       prnRef.current?.focus();
-      return null;
-    }
-    if (n.length < 2) {
-      setInvalidField('name');
-      setErr('Enter your full name.');
-      nameRef.current?.focus();
-      return null;
-    }
-    if (!sem) {
-      setInvalidField('sem');
-      setErr('Select your semester.');
-      semRef.current?.focus();
-      return null;
-    }
-    return { em, p, n };
-  }
-
-  async function handleLogin(e) {
-    e.preventDefault();
-    if (!otpSent) {
-      const v = validateIdentity();
-      if (!v) return;
-      setSigningIn(true);
-      setErr('');
-      try {
-        const res = await api('/api/login/request-otp', { email: v.em, prn: v.p, name: v.n, sem });
-        setOtpSent(true);
-        setDevOtp(res.devOtp || '');
-        setOtp('');
-        setTimeout(() => otpRef.current?.focus(), 0);
-      } catch (ex) {
-        setErr(ex.message);
-      } finally {
-        setSigningIn(false);
-      }
       return;
     }
-
-    const code = otp.trim();
-    if (!/^\d{6}$/.test(code)) {
-      setInvalidField('otp');
-      setErr('Enter the 6-digit OTP sent to your email.');
-      otpRef.current?.focus();
+    if (!password) {
+      setInvalidField('password');
+      setErr('Enter your password.');
+      pwRef.current?.focus();
       return;
     }
     setSigningIn(true);
     setErr('');
     try {
-      const data = await api('/api/login/verify-otp', { email: email.trim().toLowerCase(), otp: code });
+      const data = await api('/api/login', { prn: p, password });
       setMe(data);
+      setPassword('');
       setNote('');
       setSelectedCode('');
       setFlash('');
-      setOtpSent(false);
-      setDevOtp('');
     } catch (ex) {
       setErr(ex.message);
     } finally {
@@ -190,100 +136,38 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
         <h2>Sign in to give feedback</h2>
         {note && <div className="notice">{note}</div>}
 
-        {otpSent ? (
-          <>
-            <div className="notice">
-              A 6-digit OTP was sent to <b>{email.trim().toLowerCase()}</b>.
-              {devOtp && <><br />Dev OTP: <b>{devOtp}</b></>}
-            </div>
-            <label className="f">
-              6-digit OTP
-              <input
-                ref={otpRef}
-                id="otp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={otp}
-                onChange={e => setOtp(e.target.value)}
-                aria-invalid={invalidField === 'otp' || undefined}
-              />
-            </label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn pri" id="go1" type="submit" disabled={signingIn}>
-                {signingIn ? 'Verifying\u2026' : 'Verify & Sign in'}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => { setOtpSent(false); setOtp(''); setDevOtp(''); setErr(''); }}
-              >
-                Change email
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <label className="f">
-              Email ID
-              <input
-                ref={emailRef}
-                id="email"
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                aria-invalid={invalidField === 'email' || undefined}
-                autoComplete="email"
-                maxLength={120}
-              />
-            </label>
-            <label className="f">
-              PRN
-              <input
-                ref={prnRef}
-                id="prn"
-                value={prn}
-                onChange={e => setPrn(e.target.value)}
-                aria-invalid={invalidField === 'prn' || undefined}
-                autoComplete="username"
-                autoCapitalize="off"
-                maxLength={40}
-              />
-            </label>
-            <label className="f">
-              Name
-              <input
-                ref={nameRef}
-                id="name"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                aria-invalid={invalidField === 'name' || undefined}
-                autoComplete="name"
-                maxLength={80}
-              />
-            </label>
-            <label className="f">
-              Semester
-              <select
-                ref={semRef}
-                id="sem"
-                value={sem}
-                onChange={e => setSem(e.target.value)}
-                aria-invalid={invalidField === 'sem' || undefined}
-              >
-                <option value="">Select semester</option>
-                <option value="III">Semester III</option>
-                <option value="V">Semester V</option>
-              </select>
-            </label>
-            <div className="notice">
-              Your email, PRN, and name are used only to verify your identity, identify your semester, and stop duplicate submissions. They are never stored with your ratings.
-            </div>
-            <button className="btn pri" id="go1" type="submit" disabled={signingIn}>
-              {signingIn ? 'Sending OTP\u2026' : 'Send OTP'}
-            </button>
-          </>
-        )}
+        <label className="f">
+          PRN
+          <input
+            ref={prnRef}
+            id="prn"
+            value={prn}
+            onChange={e => setPrn(e.target.value)}
+            aria-invalid={invalidField === 'prn' || undefined}
+            autoComplete="username"
+            autoCapitalize="off"
+            maxLength={40}
+          />
+        </label>
+        <label className="f">
+          Password
+          <input
+            ref={pwRef}
+            id="spw"
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            aria-invalid={invalidField === 'password' || undefined}
+            autoComplete="current-password"
+            maxLength={128}
+          />
+        </label>
+        <div className="notice">
+          Sign in with your PRN and password. Your PRN is used only to load your semester courses and prevent duplicate submissions, and is never stored with your ratings.
+        </div>
+        <button className="btn pri" id="go1" type="submit" disabled={signingIn}>
+          {signingIn ? 'Signing in\u2026' : 'Sign in'}
+        </button>
         <div id="e1" className="err" role="alert">{err}</div>
         <p className="note" style={{ marginTop: 14 }}>
           By signing in you accept the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.

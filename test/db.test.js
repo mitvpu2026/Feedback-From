@@ -27,13 +27,12 @@ after(async () => {
 });
 
 describe('schema and indexes', () => {
-  it('creates all required collections and indexes including OTP TTL index', async () => {
+  it('creates all required collections and indexes', async () => {
     const names = (await db.listCollections().toArray()).map(c => c.name);
-    for (const n of ['roster', 'submissions', 'ratings', 'settings', 'otps']) {
+    for (const n of ['roster', 'submissions', 'ratings', 'settings']) {
       assert.ok(names.includes(n), n);
     }
-    const otpIndexes = await db.collection('otps').indexes();
-    assert.ok(otpIndexes.some(ix => ix.key.expiresAt === 1 && ix.expireAfterSeconds === 0));
+    assert.ok(!names.includes('otps'));
   });
 
   it('migrate script runs cleanly against MongoDB', () => {
