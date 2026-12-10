@@ -37,8 +37,19 @@ describe('authentication and authorization', () => {
     assert.equal(r.status, 200);
     assert.match(r.setCookie, /HttpOnly/);
     assert.match(r.setCookie, /SameSite=Strict/);
+    assert.ok(r.body.token);
     assert.ok(r.body.courses.length && r.body.courses.every(c => c.sem === 'V'));
     assert.equal(r.body.code_hash, undefined);
+  });
+
+  it('supports Bearer token authentication when cookies are blocked', async () => {
+    const r = await s.call('bearer-only', '/api/login', { prn: V(1), password: 'password' });
+    assert.equal(r.status, 200);
+    const res = await fetch(s.base + '/api/me', {
+      headers: { Authorization: `Bearer ${r.body.token}` }
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).prn, V(1));
   });
 
   it('a student session cannot open admin routes', async () => {

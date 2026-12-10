@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { api, apiUrl } from '../api';
+import { api, downloadFile } from '../api';
 
 const CATN = ['Regularity', 'Planning', 'Effectiveness', 'Assessment', 'Support'];
 
@@ -29,13 +29,19 @@ function DataTable({ rows, label }) {
 }
 
 function CsvRow({ base, label, sems }) {
-  const url = apiUrl(base);
+  const fname = (base.split('/').pop() || 'export.csv');
   return (
     <p className="csv-row">
-      <a className="btn pri" href={url} download>{label}</a>{' '}
+      <button type="button" className="btn pri" onClick={() => downloadFile(base, fname)}>{label}</button>{' '}
       {sems.map(m => (
         <React.Fragment key={m}>
-          <a className="btn" href={`${url}?sem=${encodeURIComponent(m)}`} download>Sem {m} CSV</a>{' '}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => downloadFile(`${base}?sem=${encodeURIComponent(m)}`, fname.replace(/\.csv$/, `-sem-${m}.csv`))}
+          >
+            Sem {m} CSV
+          </button>{' '}
         </React.Fragment>
       ))}
     </p>

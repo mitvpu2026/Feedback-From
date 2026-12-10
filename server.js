@@ -50,7 +50,7 @@ app.use((req, res, next) => {
       'Access-Control-Allow-Origin': o,
       'Access-Control-Allow-Credentials': 'true',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Vary': 'Origin'
     });
     if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -82,14 +82,20 @@ const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').
 const sameSite = ALLOWED_ORIGINS.size > 0 ? (PROD ? 'None' : 'Lax') : 'Strict';
 const setCookie = (res, name, val, ms) => res.append('Set-Cookie', `${name}=${val}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${Math.floor(ms / 1000)}${PROD || sameSite === 'None' ? '; Secure' : ''}`);
 function start(req, res, name, data, idle) {
-  const old = cookies(req)[name]; if (old) sessions.delete(old);
+  const old = tokenFromReq(req, name); if (old) sessions.delete(old);
   const t = crypto.randomBytes(32).toString('hex'), now = Date.now();
   sessions.set(t, { ...data, name, idle, exp: now + idle, abs: now + 8 * 3600e3 });
   setCookie(res, name, t, idle);
+  return t;
 }
-function end(req, res, name) { const t = cookies(req)[name]; if (t) sessions.delete(t); setCookie(res, name, '', 0); }
+function tokenFromReq(req, name) {
+  const hdr = req.headers.authorization || '';
+  if (hdr.startsWith('Bearer ')) return hdr.slice(7).trim();
+  return cookies(req)[name];
+}
+function end(req, res, name) { const t = tokenFromReq(req, name); if (t) sessions.delete(t); setCookie(res, name, '', 0); }
 const auth = name => (req, res, next) => {
-  const t = cookies(req)[name], s = t && sessions.get(t), now = Date.now();
+  const t = tokenFromReq(req, name), s = t && sessions.get(t), now = Date.now();
   if (!s || s.name !== name || s.exp < now || s.abs < now) { if (t) sessions.delete(t); return res.status(401).json({ error: 'Please sign in.' }); }
   s.exp = now + s.idle; req.user = s; req.token = t; next();
 };
@@ -154,8 +160,8 @@ app.post('/api/login', ah(async (req, res) => {
     return res.status(401).json({ error: 'Invalid PRN or password.' });
   }
 
-  start(req, res, 'sid', { prn: row.prn, name: row.name || '', sem: row.sem }, 60 * 60e3);
-  res.json(await me({ prn: row.prn, name: row.name || '', sem: row.sem }));
+  const t = start(req, res, 'sid', { prn: row.prn, name: row.name || '', sem: row.sem }, 60 * 60e3);
+  res.json({ ...(await me({ prn: row.prn, name: row.name || '', sem: row.sem })), token: t });
 }));
 
 app.post('/api/logout', (req, res) => { end(req, res, 'sid'); res.json({ ok: true }); });
@@ -245,9 +251,9 @@ app.post('/api/admin/login', ah(async (req, res) => {
     bump('adm:' + req.ip); bump('adm:all'); log({ event: 'admin_login', ok: false });
     return res.status(401).json({ error: 'Invalid admin ID or password.' });
   }
-  start(req, res, 'asid', { admin: true, id: ADMIN_ID }, 20 * 60e3);
+  const t = start(req, res, 'asid', { admin: true, id: ADMIN_ID }, 20 * 60e3);
   log({ event: 'admin_login', ok: true });
-  res.json({ ok: true });
+  res.json({ ok: true, token: t });
 }));
 
 app.post('/api/admin/change-password', auth('asid'), ah(async (req, res) => {
