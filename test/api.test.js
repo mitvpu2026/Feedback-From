@@ -51,6 +51,16 @@ describe('authentication and authorization', () => {
     });
     assert.equal(res.status, 200);
     assert.equal((await res.json()).prn, V(1));
+    const sub = await fetch(s.base + '/api/submit', {
+      method: 'POST',
+      headers: {
+        Origin: s.base,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${r.body.token}`
+      },
+      body: JSON.stringify({ course: 'SC3801', answers: answers(5), comment: '' })
+    });
+    assert.equal(sub.status, 200);
   });
 
   it('a student session cannot open admin routes', async () => {

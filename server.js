@@ -81,10 +81,13 @@ const sessions = new Map();
 const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').map(s => s.trim().split('=')).filter(a => a[0]).map(([k, ...v]) => [k, v.join('=')]));
 const sameSite = ALLOWED_ORIGINS.size > 0 ? (PROD ? 'None' : 'Lax') : 'Strict';
 const setCookie = (res, name, val, ms) => res.append('Set-Cookie', `${name}=${val}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${Math.floor(ms / 1000)}${PROD || sameSite === 'None' ? '; Secure' : ''}`);
-function start(req, res, name, data, idle) {
-  const old = tokenFromReq(req, name); if (old) sessions.delete(old);
+async function start(req, res, name, data, idle) {
+  const old = tokenFromReq(req, name);
+  if (old) { sessions.delete(old); await col().sessions.deleteOne({ token: old }).catch(() => {}); }
   const t = crypto.randomBytes(32).toString('hex'), now = Date.now();
-  sessions.set(t, { ...data, name, idle, exp: now + idle, abs: now + 8 * 3600e3 });
+  const s = { ...data, name, idle, exp: now + idle, abs: now + 8 * 3600e3 };
+  sessions.set(t, s);
+  await col().sessions.insertOne({ token: t, ...s, expiresAt: new Date(s.abs) });
   setCookie(res, name, t, idle);
   return t;
 }
@@ -93,12 +96,26 @@ function tokenFromReq(req, name) {
   if (hdr.startsWith('Bearer ')) return hdr.slice(7).trim();
   return cookies(req)[name];
 }
-function end(req, res, name) { const t = tokenFromReq(req, name); if (t) sessions.delete(t); setCookie(res, name, '', 0); }
-const auth = name => (req, res, next) => {
-  const t = tokenFromReq(req, name), s = t && sessions.get(t), now = Date.now();
-  if (!s || s.name !== name || s.exp < now || s.abs < now) { if (t) sessions.delete(t); return res.status(401).json({ error: 'Please sign in.' }); }
-  s.exp = now + s.idle; req.user = s; req.token = t; next();
-};
+function end(req, res, name) {
+  const t = tokenFromReq(req, name);
+  if (t) { sessions.delete(t); col().sessions.deleteOne({ token: t }).catch(() => {}); }
+  setCookie(res, name, '', 0);
+}
+const auth = name => ah(async (req, res, next) => {
+  const t = tokenFromReq(req, name), now = Date.now();
+  let s = t && sessions.get(t);
+  if (!s && t) {
+    s = await col().sessions.findOne({ token: t });
+    if (s) sessions.set(t, s);
+  }
+  if (!s || s.name !== name || s.exp < now || s.abs < now) {
+    if (t) { sessions.delete(t); col().sessions.deleteOne({ token: t }).catch(() => {}); }
+    return res.status(401).json({ error: 'Please sign in.' });
+  }
+  s.exp = now + s.idle;
+  col().sessions.updateOne({ token: t }, { $set: { exp: s.exp } }).catch(() => {});
+  req.user = s; req.token = t; next();
+});
 setInterval(() => {
   const t = Date.now();
   for (const [k, s] of sessions) if (s.exp < t || s.abs < t) sessions.delete(k);
@@ -160,7 +177,7 @@ app.post('/api/login', ah(async (req, res) => {
     return res.status(401).json({ error: 'Invalid PRN or password.' });
   }
 
-  const t = start(req, res, 'sid', { prn: row.prn, name: row.name || '', sem: row.sem }, 60 * 60e3);
+  const t = await start(req, res, 'sid', { prn: row.prn, name: row.name || '', sem: row.sem }, 60 * 60e3);
   res.json({ ...(await me({ prn: row.prn, name: row.name || '', sem: row.sem })), token: t });
 }));
 
@@ -251,7 +268,7 @@ app.post('/api/admin/login', ah(async (req, res) => {
     bump('adm:' + req.ip); bump('adm:all'); log({ event: 'admin_login', ok: false });
     return res.status(401).json({ error: 'Invalid admin ID or password.' });
   }
-  const t = start(req, res, 'asid', { admin: true, id: ADMIN_ID }, 20 * 60e3);
+  const t = await start(req, res, 'asid', { admin: true, id: ADMIN_ID }, 20 * 60e3);
   log({ event: 'admin_login', ok: true });
   res.json({ ok: true, token: t });
 }));
@@ -274,6 +291,7 @@ app.post('/api/admin/change-password', auth('asid'), ah(async (req, res) => {
   const hash = (await hashCodeAsync(nw, salt)).toString('hex');
   await col().settings.updateOne({ k: 'admin_auth' }, { $set: { id: ADMIN_ID, salt, hash } }, { upsert: true });
   for (const [k, s] of sessions) if (s.name === 'asid' && k !== req.token) sessions.delete(k);
+  await col().sessions.deleteMany({ name: 'asid', token: { $ne: req.token } });
   log({ event: 'admin_password_changed' });
   res.json({ ok: true });
 }));

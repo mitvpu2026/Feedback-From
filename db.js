@@ -25,7 +25,8 @@ async function connect(uri = MONGODB_URI, dbName = MONGODB_DB) {
     roster: database.collection('roster'),
     submissions: database.collection('submissions'),
     ratings: database.collection('ratings'),
-    settings: database.collection('settings')
+    settings: database.collection('settings'),
+    sessions: database.collection('sessions')
   };
   await ensureIndexes();
   return { client, db: database, col: collections };
@@ -38,7 +39,9 @@ async function ensureIndexes() {
     collections.submissions.createIndex({ prn: 1, course: 1 }, { unique: true }),
     collections.submissions.createIndex({ course: 1 }),
     collections.ratings.createIndex({ course: 1 }),
-    collections.settings.createIndex({ k: 1 }, { unique: true })
+    collections.settings.createIndex({ k: 1 }, { unique: true }),
+    collections.sessions.createIndex({ token: 1 }, { unique: true }),
+    collections.sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
   ]);
   await collections.settings.updateOne(
     { k: 'schema_version' },
