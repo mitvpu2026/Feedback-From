@@ -157,10 +157,16 @@ describe('reports: scoring, anonymity, small groups', () => {
     for (const i of [2, 4, 5, 6]) await s.call(V(i), '/api/submit', { course: 'SC3211', answers: answers(5, 1) });
     for (const i of [1, 2, 3, 4, 5]) await s.call(V(i), '/api/submit', { course: 'SC3110', answers: answers(4) });
     for (const i of [1, 2, 3, 4, 5]) await s.call(V(i), '/api/submit', { course: 'SC3222', answers: answers({ A: 5, other: 1 }) });
-    for (const i of [1, 2, 3, 4]) await s.call(V(i), '/api/submit', { course: 'SC3444', answers: answers(5) });
+    for (const i of [6, 7, 8, 9]) await s.call(V(i), '/api/submit', { course: 'SC3444', answers: answers(5) });
     await adminLogin(s);
   });
   const row = (d, code) => d.S.find(r => r[1] === code);
+
+  it('allows only one specialization elective (PE-1 or PE-2) per student', async () => {
+    const r = await s.call(V(1), '/api/submit', { course: 'SC3444', answers: answers(5) });
+    assert.equal(r.status, 409);
+    assert.match(r.body.error, /specialization elective/i);
+  });
 
   it('participation counts come from the roster and submission log', async () => {
     const d = (await s.call('adm', '/api/admin/summary')).body;

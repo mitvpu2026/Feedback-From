@@ -198,6 +198,17 @@ app.post('/api/submit', auth('sid'), ah(async (req, res) => {
   if (!c) return res.status(400).json({ error: 'Invalid course.' });
   if (!Array.isArray(answers) || answers.length !== NQ || !answers.every(a => Number.isInteger(a) && a >= 1 && a <= 5))
     return res.status(400).json({ error: 'Answer all questions with a rating from 1 to 5.' });
+  if (c.electiveGroup) {
+    const groupCodes = COURSES.filter(x => x.sem === req.user.sem && x.electiveGroup === c.electiveGroup).map(x => x.code);
+    const already = await col().submissions.findOne({ prn: req.user.prn, course: { $in: groupCodes } });
+    if (already) {
+      return res.status(409).json({
+        error: already.course === c.code
+          ? 'You have already submitted feedback for this course.'
+          : 'You have already submitted feedback for your specialization elective.'
+      });
+    }
+  }
   try {
     await save(req.user.prn, c.code, answers, typeof comment === 'string' ? comment.trim().slice(0, 1000) : '');
   } catch (e) {
@@ -243,7 +254,13 @@ async function summary() {
     S.push([c.sem, c.code, c.title, c.instructor, n, ...cell, f1(overall)]);
   }
 
-  const courseCnt = {}; for (const c of COURSES) courseCnt[c.sem] = (courseCnt[c.sem] || 0) + 1;
+  const courseCnt = {};
+  const semGroups = {};
+  for (const c of COURSES) {
+    if (c.electiveGroup) (semGroups[c.sem] ||= new Set()).add(c.electiveGroup);
+    else courseCnt[c.sem] = (courseCnt[c.sem] || 0) + 1;
+  }
+  for (const [sem, gs] of Object.entries(semGroups)) courseCnt[sem] = (courseCnt[sem] || 0) + gs.size;
   const subCounts = {}; for (const s of subDocs) subCounts[s.prn] = (subCounts[s.prn] || 0) + 1;
   const students = rosterDocs.map(r => {
     const submitted = subCounts[r.prn] || 0;

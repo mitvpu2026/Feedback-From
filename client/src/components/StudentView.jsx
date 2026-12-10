@@ -9,6 +9,7 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
   const [signingIn, setSigningIn] = useState(false);
 
   const [selectedCode, setSelectedCode] = useState('');
+  const [peChoice, setPeChoice] = useState('');
   const [flash, setFlash] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -178,8 +179,14 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
 
   const isDone = c => me.done.includes(c.code);
   const list = me.courses || [];
-  const done = list.filter(isDone).length;
-  const activeCourse = list.find(c => c.code === selectedCode);
+  const coreCourses = list.filter(c => !c.electiveGroup);
+  const peCourses = list.filter(c => c.electiveGroup === 'PE');
+  const peSubmitted = peCourses.find(isDone);
+  const activePe = peSubmitted ? peSubmitted.code : peChoice;
+  const visibleList = peCourses.length ? [...coreCourses, ...peCourses.filter(c => c.code === activePe)] : list;
+  const totalRequired = coreCourses.length + (peCourses.length ? 1 : 0);
+  const done = visibleList.filter(isDone).length;
+  const activeCourse = visibleList.find(c => c.code === selectedCode);
   const N = qs.q.length;
   const answeredCount = Object.keys(answers).length;
   const groups = [['0', 'About you (not part of the evaluation)'], ...qs.cats.map(k => [k.k, `${k.k}. ${k.name}`])];
@@ -193,12 +200,33 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
       </div>
       <div className="grid">
         <aside className="panel">
-          <h2>Your courses <span>{done} of {list.length} submitted</span></h2>
-          <div className="bt side" role="img" aria-label={`${done} of ${list.length} submitted`}>
-            <i style={{ width: `${list.length ? (done / list.length) * 100 : 0}%` }} />
+          <h2>Your courses <span>{done} of {totalRequired} submitted</span></h2>
+          <div className="bt side" role="img" aria-label={`${done} of ${totalRequired} submitted`}>
+            <i style={{ width: `${totalRequired ? (done / totalRequired) * 100 : 0}%` }} />
           </div>
+          {peCourses.length > 0 && !peSubmitted && (
+            <div style={{ padding: '10px 18px 2px' }}>
+              <label className="f" style={{ marginBottom: 6 }}>
+                Specialization (choose PE-1 or PE-2)
+                <select
+                  id="pe-pick"
+                  value={activePe}
+                  onChange={e => {
+                    const next = e.target.value;
+                    setPeChoice(next);
+                    if (peCourses.some(c => c.code === selectedCode)) setSelectedCode('');
+                  }}
+                >
+                  <option value="">Select PE-1 or PE-2</option>
+                  {peCourses.map(c => (
+                    <option key={c.code} value={c.code}>{c.title}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
           <ul className="cl">
-            {list.map(c => (
+            {visibleList.map(c => (
               <li key={c.code}>
                 <button
                   type="button"
@@ -240,7 +268,7 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
             flash || done ? (
               <div className="panel empty">
                 {flash && <p className="ok"><b>{flash}</b></p>}
-                <p>{done === list.length ? 'You have submitted feedback for every course. Thank you.' : 'Select the next course from the list.'}</p>
+                <p>{done === totalRequired ? 'You have submitted feedback for every course. Thank you.' : 'Select the next course from the list.'}</p>
               </div>
             ) : (
               <div className="panel">

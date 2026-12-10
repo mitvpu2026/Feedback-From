@@ -85,7 +85,8 @@
   "title": "PE-1 Ethical Hacking and Penetration Testing",
   "instructor": "Mahesh Patil",
   "credits": 4,
-  "type": "Theory"
+  "type": "Theory",
+  "electiveGroup": "PE"
  },
  {
   "sem": "V",
@@ -93,7 +94,8 @@
   "title": "PE-2 MLOps and DevOps",
   "instructor": "Pawan Kumar",
   "credits": 4,
-  "type": "Theory"
+  "type": "Theory",
+  "electiveGroup": "PE"
  },
  {
   "sem": "V",
