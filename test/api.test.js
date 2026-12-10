@@ -168,6 +168,13 @@ describe('reports: scoring, anonymity, small groups', () => {
     assert.match(r.body.error, /specialization elective/i);
   });
 
+  it('allows only one open elective (OE-1 or OE-2) per student', async () => {
+    assert.equal((await s.call(V(1), '/api/submit', { course: 'BS3210', answers: answers(5) })).status, 200);
+    const r = await s.call(V(1), '/api/submit', { course: 'DOE301', answers: answers(5) });
+    assert.equal(r.status, 409);
+    assert.match(r.body.error, /open elective/i);
+  });
+
   it('participation counts come from the roster and submission log', async () => {
     const d = (await s.call('adm', '/api/admin/summary')).body;
     const r = d.P.find(r => r[1] === 'SC3211');

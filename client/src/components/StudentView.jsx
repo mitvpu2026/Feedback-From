@@ -9,7 +9,7 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
   const [signingIn, setSigningIn] = useState(false);
 
   const [selectedCode, setSelectedCode] = useState('');
-  const [peChoice, setPeChoice] = useState('');
+  const [electiveChoices, setElectiveChoices] = useState({});
   const [flash, setFlash] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -177,14 +177,22 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
     );
   }
 
+  const GROUP_META = {
+    PE: { label: 'Specialization (choose PE-1 or PE-2)', placeholder: 'Select PE-1 or PE-2' },
+    OE: { label: 'Open Elective (choose OE-1 or OE-2)', placeholder: 'Select OE-1 or OE-2' }
+  };
   const isDone = c => me.done.includes(c.code);
   const list = me.courses || [];
   const coreCourses = list.filter(c => !c.electiveGroup);
-  const peCourses = list.filter(c => c.electiveGroup === 'PE');
-  const peSubmitted = peCourses.find(isDone);
-  const activePe = peSubmitted ? peSubmitted.code : peChoice;
-  const visibleList = peCourses.length ? [...coreCourses, ...peCourses.filter(c => c.code === activePe)] : list;
-  const totalRequired = coreCourses.length + (peCourses.length ? 1 : 0);
+  const groupKeys = [...new Set(list.map(c => c.electiveGroup).filter(Boolean))];
+  const groupCourses = Object.fromEntries(groupKeys.map(g => [g, list.filter(c => c.electiveGroup === g)]));
+  const groupSubmitted = Object.fromEntries(groupKeys.map(g => [g, groupCourses[g].find(isDone)]));
+  const activeGroupCode = Object.fromEntries(groupKeys.map(g => [g, groupSubmitted[g] ? groupSubmitted[g].code : (electiveChoices[g] || '')]));
+  const visibleList = [
+    ...coreCourses,
+    ...groupKeys.flatMap(g => groupCourses[g].filter(c => c.code === activeGroupCode[g]))
+  ];
+  const totalRequired = coreCourses.length + groupKeys.length;
   const done = visibleList.filter(isDone).length;
   const activeCourse = visibleList.find(c => c.code === selectedCode);
   const N = qs.q.length;
@@ -204,27 +212,31 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
           <div className="bt side" role="img" aria-label={`${done} of ${totalRequired} submitted`}>
             <i style={{ width: `${totalRequired ? (done / totalRequired) * 100 : 0}%` }} />
           </div>
-          {peCourses.length > 0 && !peSubmitted && (
-            <div style={{ padding: '10px 18px 2px' }}>
-              <label className="f" style={{ marginBottom: 6 }}>
-                Specialization (choose PE-1 or PE-2)
-                <select
-                  id="pe-pick"
-                  value={activePe}
-                  onChange={e => {
-                    const next = e.target.value;
-                    setPeChoice(next);
-                    if (peCourses.some(c => c.code === selectedCode)) setSelectedCode('');
-                  }}
-                >
-                  <option value="">Select PE-1 or PE-2</option>
-                  {peCourses.map(c => (
-                    <option key={c.code} value={c.code}>{c.title}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
+          {groupKeys.map(g => {
+            if (groupSubmitted[g]) return null;
+            const meta = GROUP_META[g] || { label: `${g} Elective (choose one)`, placeholder: `Select ${g}` };
+            return (
+              <div key={g} style={{ padding: '10px 18px 2px' }}>
+                <label className="f" style={{ marginBottom: 6 }}>
+                  {meta.label}
+                  <select
+                    id={`${g.toLowerCase()}-pick`}
+                    value={activeGroupCode[g]}
+                    onChange={e => {
+                      const next = e.target.value;
+                      setElectiveChoices(prev => ({ ...prev, [g]: next }));
+                      if (groupCourses[g].some(c => c.code === selectedCode)) setSelectedCode('');
+                    }}
+                  >
+                    <option value="">{meta.placeholder}</option>
+                    {groupCourses[g].map(c => (
+                      <option key={c.code} value={c.code}>{c.title}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            );
+          })}
           <ul className="cl">
             {visibleList.map(c => (
               <li key={c.code}>

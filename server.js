@@ -205,7 +205,7 @@ app.post('/api/submit', auth('sid'), ah(async (req, res) => {
       return res.status(409).json({
         error: already.course === c.code
           ? 'You have already submitted feedback for this course.'
-          : 'You have already submitted feedback for your specialization elective.'
+          : `You have already submitted feedback for your ${c.electiveGroup === 'OE' ? 'open' : 'specialization'} elective.`
       });
     }
   }
