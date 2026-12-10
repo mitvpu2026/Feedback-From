@@ -14,7 +14,6 @@ describe('authentication and authorization', () => {
     for (const [p, b] of [
       ['/api/me'],
       ['/api/submit', {}],
-      ['/api/account/delete', {}],
       ['/api/admin/summary'],
       ['/api/admin/close', {}],
       ['/api/admin/reopen', {}],
@@ -260,13 +259,5 @@ describe('account management', () => {
     await login(s, V(10));
     assert.equal((await s.call(V(10), '/api/logout', {})).status, 200);
     assert.equal((await s.call(V(10), '/api/me')).status, 401);
-  });
-
-  it('delete account removes the student from roster but keeps ratings unlinkable', async () => {
-    const before = (await s.call('adm', '/api/admin/summary')).body.P.find(r => r[1] === 'SC3211')[4];
-    await login(s, V(11));
-    assert.equal((await s.call(V(11), '/api/account/delete', {})).status, 200);
-    assert.equal((await s.call(V(11), '/api/me')).status, 401);
-    assert.equal((await s.call('adm', '/api/admin/summary')).body.P.find(r => r[1] === 'SC3211')[4], before - 1);
   });
 });

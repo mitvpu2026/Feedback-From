@@ -85,15 +85,6 @@ describe('data integrity and anonymity', () => {
     const max = Math.max(...docs.map(r => r.comment.length));
     assert.equal(max, 1000);
   });
-
-  it('deleting an account removes roster and submission docs but keeps the ratings', async () => {
-    const r0 = await db.collection('ratings').countDocuments();
-    await login(s, 'v003');
-    assert.equal((await s.call('v003', '/api/account/delete', {})).status, 200);
-    assert.equal(await db.collection('roster').countDocuments({ prn: 'v003' }), 0);
-    assert.equal(await db.collection('submissions').countDocuments({ prn: 'v003' }), 0);
-    assert.equal(await db.collection('ratings').countDocuments(), r0);
-  });
 });
 
 describe('backups and seeding', () => {

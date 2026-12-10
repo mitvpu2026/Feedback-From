@@ -82,12 +82,6 @@ async function save(prn, course, answers, comment) {
   });
 }
 
-async function delAccount(prn) {
-  const { submissions, roster } = col();
-  await submissions.deleteMany({ prn });
-  await roster.deleteOne({ prn });
-}
-
 // JSON snapshot of all collections. Keeps the 14 most recent copies.
 async function backup() {
   await connect();
@@ -117,4 +111,4 @@ async function close() {
   }
 }
 
-module.exports = { connect, col, hashCode, hashCodeAsync, hashPasswordRecord, hashPasswordRecordAsync, DEFAULT_PASSWORD, save, delAccount, backup, close };
+module.exports = { connect, col, hashCode, hashCodeAsync, hashPasswordRecord, hashPasswordRecordAsync, DEFAULT_PASSWORD, save, backup, close };

@@ -89,19 +89,6 @@ describe('student flow', () => {
     await pg.reload();
     await pg.waitForSelector('#go1');
   });
-
-  it('deletes the account from the UI after confirmation', async () => {
-    const pg = await page();
-    await signIn(pg, 'e2e-a');
-    await pg.click('#del');
-    await pg.waitForSelector('#dy');
-    await pg.click('#dn');
-    await pg.waitForSelector('.steps');
-    await pg.click('#del');
-    await pg.click('#dy');
-    await pg.waitForSelector('#go1');
-    assert.match(await pg.innerText('.notice'), /deleted/);
-  });
 });
 
 describe('responsive layout', () => {

@@ -11,9 +11,6 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
   const [selectedCode, setSelectedCode] = useState('');
   const [electiveChoices, setElectiveChoices] = useState({});
   const [flash, setFlash] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [delErr, setDelErr] = useState('');
 
   const [answers, setAnswers] = useState({});
   const [missing, setMissing] = useState([]);
@@ -62,28 +59,11 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
     try { await api('/api/logout', {}); } catch {}
     setMe(null);
     setSelectedCode('');
-    setConfirmDelete(false);
-  }
-
-  async function handleDelete() {
-    setDeleting(true);
-    setDelErr('');
-    try {
-      await api('/api/account/delete', {});
-      setMe(null);
-      setNote('Your account has been deleted.');
-      setConfirmDelete(false);
-    } catch (ex) {
-      setDelErr(ex.message);
-    } finally {
-      setDeleting(false);
-    }
   }
 
   function pickCourse(code) {
     setSelectedCode(code);
     setFlash('');
-    setConfirmDelete(false);
     setAnswers({});
     setMissing([]);
     setComment('');
@@ -204,7 +184,6 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
       <div className="who">
         Signed in as <b>{me.name ? `${me.name} (${me.prn})` : me.prn}</b> &middot; Semester {me.sem}
         <a href="#" id="out" onClick={handleLogout}>Sign out</a>
-        <a href="#" id="del" onClick={e => { e.preventDefault(); setSelectedCode(''); setConfirmDelete(true); }}>Delete my account</a>
       </div>
       <div className="grid">
         <aside className="panel">
@@ -258,21 +237,7 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
         </aside>
 
         <section id="form" ref={formRef}>
-          {confirmDelete ? (
-            <div className="panel">
-              <h2>Delete my account</h2>
-              <p>
-                This removes your PRN, password and the record of which courses you submitted. Ratings you already
-                submitted stay, because they are anonymous and cannot be linked to you. You cannot sign in again unless
-                the department adds you back.
-              </p>
-              <button className="btn danger pri" id="dy" disabled={deleting} onClick={handleDelete}>
-                Yes, delete my account
-              </button>{' '}
-              <button className="btn" id="dn" onClick={() => setConfirmDelete(false)}>Cancel</button>
-              <div id="de" className="err" role="alert">{delErr}</div>
-            </div>
-          ) : me.closed ? (
+          {me.closed ? (
             <div className="panel empty"><p>The feedback window is closed.</p></div>
           ) : !list.length ? (
             <div className="panel empty"><p>No courses are set up for your semester yet. Please contact the department office.</p></div>

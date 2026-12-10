@@ -50,7 +50,7 @@ export async function api(path, body) {
   }
   if (path === '/api/login' && data.token) setToken('student', data.token);
   if (path === '/api/admin/login' && data.token) setToken('admin', data.token);
-  if (path === '/api/logout' || path === '/api/account/delete') setToken('student', '');
+  if (path === '/api/logout') setToken('student', '');
   if (path === '/api/admin/logout') setToken('admin', '');
   return data;
 }

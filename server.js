@@ -3,7 +3,7 @@ const express = require('express');
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
-const { connect, col, hashCodeAsync, hashPasswordRecordAsync, DEFAULT_PASSWORD, save, delAccount, backup } = require('./db');
+const { connect, col, hashCodeAsync, hashPasswordRecordAsync, DEFAULT_PASSWORD, save, backup } = require('./db');
 const COURSES = require('./courses.json');
 const { cats: CATS, q: QS } = require('./public/questions.json');
 
@@ -182,12 +182,6 @@ app.post('/api/login', ah(async (req, res) => {
 }));
 
 app.post('/api/logout', (req, res) => { end(req, res, 'sid'); res.json({ ok: true }); });
-
-app.post('/api/account/delete', auth('sid'), ah(async (req, res) => {
-  await delAccount(req.user.prn);
-  end(req, res, 'sid');
-  res.json({ ok: true });
-}));
 
 app.get('/api/me', auth('sid'), ah(async (req, res) => res.json(await me(req.user))));
 
