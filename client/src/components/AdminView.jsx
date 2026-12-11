@@ -4,6 +4,38 @@ import { api, downloadFile } from '../api';
 const CATN = ['Regularity', 'Planning', 'Effectiveness', 'Assessment', 'Support'];
 const deptOf = sem => (sem.includes('-') ? sem.split('-')[0] : 'IT');
 const semNumOf = sem => (sem.includes('-') ? sem.split('-').slice(1).join('-') : sem);
+const matchSems = (sems, d, s) => sems.filter(m => (!d || deptOf(m) === d) && (!s || semNumOf(m) === s));
+
+function DeptSemFilter({ idPrefix, sems, dept, setDept, sem, setSem }) {
+  const depts = [...new Set(sems.map(deptOf))];
+  const semNums = [...new Set(sems.filter(m => !dept || deptOf(m) === dept).map(semNumOf))];
+  return (
+    <>
+      <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
+        Department
+        <select
+          id={`${idPrefix}dept`}
+          value={dept}
+          onChange={e => {
+            const next = e.target.value;
+            setDept(next);
+            if (sem && !sems.some(m => (!next || deptOf(m) === next) && semNumOf(m) === sem)) setSem('');
+          }}
+        >
+          <option value="">All departments</option>
+          {depts.map(d => <option key={d} value={d}>{d}</option>)}
+        </select>
+      </label>
+      <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
+        Semester
+        <select id={`${idPrefix}sem`} value={sem} onChange={e => setSem(e.target.value)}>
+          <option value="">All semesters</option>
+          {semNums.map(n => <option key={n} value={n}>Semester {n}</option>)}
+        </select>
+      </label>
+    </>
+  );
+}
 
 function Bar({ pct, label }) {
   const w = Math.max(0, Math.min(100, +pct || 0));
@@ -75,6 +107,9 @@ export default function AdminView() {
   const [clearMsg, setClearMsg] = useState('');
   const [partDept, setPartDept] = useState('');
   const [partSem, setPartSem] = useState('');
+  const [rateDept, setRateDept] = useState('');
+  const [rateSem, setRateSem] = useState('');
+  const [studDept, setStudDept] = useState('');
   const [studentFilter, setStudentFilter] = useState('');
   const [semFilter, setSemFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -214,10 +249,11 @@ export default function AdminView() {
   const P = data.P.slice(1);
   const S = data.S.slice(1);
   const sems = [...new Set(P.map(r => r[0]))];
-  const depts = [...new Set(sems.map(deptOf))];
-  const partSemNums = [...new Set(sems.filter(m => !partDept || deptOf(m) === partDept).map(semNumOf))];
-  const visiblePartSems = sems.filter(m => (!partDept || deptOf(m) === partDept) && (!partSem || semNumOf(m) === partSem));
+  const visiblePartSems = matchSems(sems, partDept, partSem);
   const filteredP = P.filter(r => visiblePartSems.includes(r[0]));
+  const visibleRateSems = matchSems(sems, rateDept, rateSem);
+  const filteredS = S.filter(r => visibleRateSems.includes(r[0]));
+  const visibleStudSems = matchSems(sems, studDept, semFilter);
   const rosterTotal = Object.values(Object.fromEntries(P.map(r => [r[0], r[4]]))).reduce((a, b) => a + b, 0);
   const possible = P.reduce((a, r) => a + r[4], 0);
   const filled = P.reduce((a, r) => a + r[5], 0);
@@ -228,9 +264,9 @@ export default function AdminView() {
     [data.closed ? 'Closed' : 'Open', 'Feedback window']
   ];
 
-  const hasRatings = S.some(r => /^\d/.test(r[10]));
-  const W = 720, L = 190, R = 70, T = 26, B = 24, rowH = 26, H = T + B + S.length * rowH, pw = W - L - R;
-  const maxV = hasRatings ? 100 : Math.max(data.min * 2, ...S.map(r => +r[4] || 0), 10);
+  const hasRatings = filteredS.some(r => /^\d/.test(r[10]));
+  const W = 720, L = 190, R = 70, T = 26, B = 24, rowH = 26, H = T + B + filteredS.length * rowH, pw = W - L - R;
+  const maxV = hasRatings ? 100 : Math.max(data.min * 2, ...filteredS.map(r => +r[4] || 0), 10);
   const ticks = hasRatings ? [0, 25, 50, 75, 100] : [0, data.min, maxV];
   const plotTitle = hasRatings
     ? 'Overall subject rating (%)'
@@ -239,7 +275,8 @@ export default function AdminView() {
   const q = studentFilter.trim().toLowerCase();
   const allStudents = (data.ST || []).slice(1);
   const studentRows = allStudents.filter(r =>
-    (!semFilter || r[2] === semFilter) &&
+    (!studDept || deptOf(r[2]) === studDept) &&
+    (!semFilter || semNumOf(r[2]) === semFilter) &&
     (!statusFilter || r[4] === statusFilter) &&
     (!q || r.some(v => String(v).toLowerCase().includes(q)))
   );
@@ -328,28 +365,7 @@ export default function AdminView() {
       <div className="panel">
         <h2>1. Participation <span>counts only</span></h2>
         <div className="row2" style={{ alignItems: 'end', marginBottom: 10, flexWrap: 'wrap', gap: 10 }}>
-          <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
-            Department
-            <select
-              id="pdept"
-              value={partDept}
-              onChange={e => {
-                const next = e.target.value;
-                setPartDept(next);
-                if (partSem && !sems.some(m => (!next || deptOf(m) === next) && semNumOf(m) === partSem)) setPartSem('');
-              }}
-            >
-              <option value="">All departments</option>
-              {depts.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
-          </label>
-          <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
-            Semester
-            <select id="psem" value={partSem} onChange={e => setPartSem(e.target.value)}>
-              <option value="">All semesters</option>
-              {partSemNums.map(n => <option key={n} value={n}>Semester {n}</option>)}
-            </select>
-          </label>
+          <DeptSemFilter idPrefix="p" sems={sems} dept={partDept} setDept={setPartDept} sem={partSem} setSem={setPartSem} />
           {(partDept || partSem) && (
             <button type="button" className="btn" onClick={() => { setPartDept(''); setPartSem(''); }}>
               Clear
@@ -379,7 +395,15 @@ export default function AdminView() {
 
       <div className="panel">
         <h2>2. Subject ratings</h2>
-        {S.length > 0 && (
+        <div className="row2" style={{ alignItems: 'end', marginBottom: 10, flexWrap: 'wrap', gap: 10 }}>
+          <DeptSemFilter idPrefix="r" sems={sems} dept={rateDept} setDept={setRateDept} sem={rateSem} setSem={setRateSem} />
+          {(rateDept || rateSem) && (
+            <button type="button" className="btn" onClick={() => { setRateDept(''); setRateSem(''); }}>
+              Clear
+            </button>
+          )}
+        </div>
+        {filteredS.length > 0 && (
           <div className="plot-wrap">
             <div className="plot-title">{plotTitle}</div>
             <svg viewBox={`0 0 ${W} ${H}`} className="plot" role="img" aria-label={plotTitle}>
@@ -400,7 +424,7 @@ export default function AdminView() {
                   </g>
                 );
               })}
-              {S.map((r, i) => {
+              {filteredS.map((r, i) => {
                 const y = T + i * rowH;
                 const val = hasRatings ? (/^\d/.test(r[10]) ? +r[10] : 0) : (+r[4] || 0);
                 const bw = Math.max(0, Math.min(pw, (val / maxV) * pw));
@@ -425,11 +449,11 @@ export default function AdminView() {
           </div>
         )}
 
-        {sems.map(m => (
+        {visibleRateSems.length ? visibleRateSems.map(m => (
           <React.Fragment key={m}>
-            <h3 className="sem">Semester {m}</h3>
+            <h3 className="sem">{deptOf(m)} &middot; Semester {semNumOf(m)}</h3>
             <div className="rcs">
-              {S.filter(r => r[0] === m).map(r => (
+              {filteredS.filter(r => r[0] === m).map(r => (
                 !/^\d/.test(r[10]) ? (
                   <div className="rc off" key={r[1]}>
                     <div className="rt">{r[2]}</div>
@@ -455,12 +479,14 @@ export default function AdminView() {
               ))}
             </div>
           </React.Fragment>
-        ))}
+        )) : (
+          <p className="note">No matching rating records.</p>
+        )}
         <details>
           <summary>Show table</summary>
-          <DataTable rows={data.S} label="Rating summary table" />
+          <DataTable rows={[data.S[0], ...filteredS]} label="Rating summary table" />
         </details>
-        <CsvRow base="/api/admin/rating_summary.csv" label="Download rating summary CSV (All)" sems={sems} />
+        <CsvRow base="/api/admin/rating_summary.csv" label="Download rating summary CSV (All)" sems={visibleRateSems} />
         <p className="note">
           Category % = mean score / 5 x 100. Overall = A 10% + B 25% + C 30% + D 25% + E 10%. Question 0 is excluded. No individual ratings or comments are exported.
         </p>
@@ -479,13 +505,7 @@ export default function AdminView() {
               onChange={e => setStudentFilter(e.target.value)}
             />
           </label>
-          <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
-            Semester
-            <select id="ssem" value={semFilter} onChange={e => setSemFilter(e.target.value)}>
-              <option value="">All semesters</option>
-              {sems.map(m => <option key={m} value={m}>Semester {m}</option>)}
-            </select>
-          </label>
+          <DeptSemFilter idPrefix="s" sems={sems} dept={studDept} setDept={setStudDept} sem={semFilter} setSem={setSemFilter} />
           <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
             Status
             <select id="sstat" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
@@ -495,11 +515,11 @@ export default function AdminView() {
               <option value="Not started">Not started</option>
             </select>
           </label>
-          {(studentFilter || semFilter || statusFilter) && (
+          {(studentFilter || studDept || semFilter || statusFilter) && (
             <button
               type="button"
               className="btn"
-              onClick={() => { setStudentFilter(''); setSemFilter(''); setStatusFilter(''); }}
+              onClick={() => { setStudentFilter(''); setStudDept(''); setSemFilter(''); setStatusFilter(''); }}
             >
               Clear
             </button>
@@ -512,7 +532,7 @@ export default function AdminView() {
             <p className="note">No matching students.</p>
           )}
         </div>
-        <CsvRow base="/api/admin/students.csv" label="Download students CSV (All)" sems={sems} />
+        <CsvRow base="/api/admin/students.csv" label="Download students CSV (All)" sems={visibleStudSems} />
       </div>
 
       <form className="panel" onSubmit={handleChangePassword}>
