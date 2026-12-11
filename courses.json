@@ -146,5 +146,69 @@
   "credits": 4,
   "type": "Theory",
   "electiveGroup": "OE"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "AS2009",
+  "title": "Engineering Mathematics",
+  "instructor": "Dr. Arpita Mandal",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2101",
+  "title": "Network Analysis",
+  "instructor": "Amit Kumar Chanchal",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2102",
+  "title": "Signals & Systems",
+  "instructor": "Parasuram Palla",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2103",
+  "title": "Electronic Devices and Circuits",
+  "instructor": "Pooja Kumari",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2104",
+  "title": "Electromagnetics",
+  "instructor": "Dr. Sanjay Sharma",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2201",
+  "title": "Signals & Systems Lab",
+  "instructor": "Parasuram Palla",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2202",
+  "title": "Electronic Devices and Circuits Lab",
+  "instructor": "Pooja Kumari",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "ECE-III",
+  "code": "SE2210",
+  "title": "PCB Design Workshop",
+  "instructor": "Chinmay Dubey",
+  "credits": 1,
+  "type": "Lab"
  }
 ]

@@ -8,8 +8,9 @@ const COURSES = require('./courses.json');
   await connect();
   const { roster } = col();
   const out = [];
-  const students = { III: [], V: [] };
-  for (const sem of ['III', 'V']) {
+  const sems = [...new Set(COURSES.map(c => c.sem))];
+  const students = Object.fromEntries(sems.map(s => [s, []]));
+  for (const sem of sems) {
     for (let i = 1; i <= 20; i++) {
       const prn = `demo-${sem.toLowerCase()}-${String(i).padStart(2, '0')}`;
       const code = DEFAULT_PASSWORD;

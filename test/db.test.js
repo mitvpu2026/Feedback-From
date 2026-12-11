@@ -107,8 +107,9 @@ describe('backups and seeding', () => {
   it('seed creates demo students and enough ratings to publish', async () => {
     const r = spawnSync('node', [path.join(ROOT, 'seed.js'), '--responses'], { env: s.env, cwd: s.dir });
     assert.equal(r.status, 0, r.stderr.toString());
+    const sems = new Set(require('../courses.json').map(c => c.sem)).size;
     const n = await db.collection('roster').countDocuments({ prn: /^demo-/ });
-    assert.equal(n, 40);
+    assert.equal(n, 20 * sems);
     assert.ok((await db.collection('ratings').countDocuments({ course: 'SC3311' })) >= 5);
   });
 });
