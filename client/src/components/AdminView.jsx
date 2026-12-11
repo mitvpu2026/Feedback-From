@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api, downloadFile } from '../api';
 
 const CATN = ['Regularity', 'Planning', 'Effectiveness', 'Assessment', 'Support'];
+const deptOf = sem => (sem.includes('-') ? sem.split('-')[0] : 'IT');
+const semNumOf = sem => (sem.includes('-') ? sem.split('-').slice(1).join('-') : sem);
 
 function Bar({ pct, label }) {
   const w = Math.max(0, Math.min(100, +pct || 0));
@@ -71,6 +73,8 @@ export default function AdminView() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearMsg, setClearMsg] = useState('');
+  const [partDept, setPartDept] = useState('');
+  const [partSem, setPartSem] = useState('');
   const [studentFilter, setStudentFilter] = useState('');
   const [semFilter, setSemFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -210,6 +214,10 @@ export default function AdminView() {
   const P = data.P.slice(1);
   const S = data.S.slice(1);
   const sems = [...new Set(P.map(r => r[0]))];
+  const depts = [...new Set(sems.map(deptOf))];
+  const partSemNums = [...new Set(sems.filter(m => !partDept || deptOf(m) === partDept).map(semNumOf))];
+  const visiblePartSems = sems.filter(m => (!partDept || deptOf(m) === partDept) && (!partSem || semNumOf(m) === partSem));
+  const filteredP = P.filter(r => visiblePartSems.includes(r[0]));
   const rosterTotal = Object.values(Object.fromEntries(P.map(r => [r[0], r[4]]))).reduce((a, b) => a + b, 0);
   const possible = P.reduce((a, r) => a + r[4], 0);
   const filled = P.reduce((a, r) => a + r[5], 0);
@@ -319,10 +327,39 @@ export default function AdminView() {
 
       <div className="panel">
         <h2>1. Participation <span>counts only</span></h2>
-        {sems.map(m => (
+        <div className="row2" style={{ alignItems: 'end', marginBottom: 10, flexWrap: 'wrap', gap: 10 }}>
+          <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
+            Department
+            <select
+              id="pdept"
+              value={partDept}
+              onChange={e => {
+                const next = e.target.value;
+                setPartDept(next);
+                if (partSem && !sems.some(m => (!next || deptOf(m) === next) && semNumOf(m) === partSem)) setPartSem('');
+              }}
+            >
+              <option value="">All departments</option>
+              {depts.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </label>
+          <label className="f" style={{ maxWidth: 180, marginBottom: 0 }}>
+            Semester
+            <select id="psem" value={partSem} onChange={e => setPartSem(e.target.value)}>
+              <option value="">All semesters</option>
+              {partSemNums.map(n => <option key={n} value={n}>Semester {n}</option>)}
+            </select>
+          </label>
+          {(partDept || partSem) && (
+            <button type="button" className="btn" onClick={() => { setPartDept(''); setPartSem(''); }}>
+              Clear
+            </button>
+          )}
+        </div>
+        {visiblePartSems.length ? visiblePartSems.map(m => (
           <React.Fragment key={m}>
-            <h3 className="sem">Semester {m}</h3>
-            {P.filter(r => r[0] === m).map(r => (
+            <h3 className="sem">{deptOf(m)} &middot; Semester {semNumOf(m)}</h3>
+            {filteredP.filter(r => r[0] === m).map(r => (
               <div className="br" key={r[1]}>
                 <div className="bl"><b>{r[2]}</b><span>{r[1]} &middot; {r[3]}</span></div>
                 <Bar pct={r[7]} label={`${r[7]} percent filled`} />
@@ -330,12 +367,14 @@ export default function AdminView() {
               </div>
             ))}
           </React.Fragment>
-        ))}
+        )) : (
+          <p className="note">No matching participation records.</p>
+        )}
         <details>
           <summary>Show table</summary>
-          <DataTable rows={data.P} label="Participation table" />
+          <DataTable rows={[data.P[0], ...filteredP]} label="Participation table" />
         </details>
-        <CsvRow base="/api/admin/participation.csv" label="Download participation CSV (All)" sems={sems} />
+        <CsvRow base="/api/admin/participation.csv" label="Download participation CSV (All)" sems={visiblePartSems} />
       </div>
 
       <div className="panel">
