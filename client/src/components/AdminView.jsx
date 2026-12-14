@@ -437,7 +437,7 @@ export default function AdminView() {
                   ? (/^\d/.test(r[10]) ? 'var(--m)' : '#d9cece')
                   : (val >= data.min ? 'var(--m)' : 'var(--o)');
                 return (
-                  <g key={r[1]}>
+                  <g key={`${r[0]}-${r[1]}`}>
                     <text x={L - 8} y={y + 16} textAnchor="end" fontSize="11.5" fill="#2b1f1f">{lbl}</text>
                     <rect x={L} y={y + 5} width={pw} height="14" rx="4" fill="#efe6e6" />
                     <rect x={L} y={y + 5} width={bw} height="14" rx="4" fill={fill} />
@@ -455,14 +455,14 @@ export default function AdminView() {
             <div className="rcs">
               {filteredS.filter(r => r[0] === m).map(r => (
                 !/^\d/.test(r[10]) ? (
-                  <div className="rc off" key={r[1]}>
+                  <div className="rc off" key={`${r[0]}-${r[1]}`}>
                     <div className="rt">{r[2]}</div>
                     <div className="rs">{r[1]} &middot; {r[3]}</div>
                     <div className="hid">{r[5]}</div>
                     <div className="rs">{r[4]} response{r[4] === 1 ? '' : 's'}</div>
                   </div>
                 ) : (
-                  <div className="rc" key={r[1]}>
+                  <div className="rc" key={`${r[0]}-${r[1]}`}>
                     <div className="rt">{r[2]}</div>
                     <div className="rs">{r[1]} &middot; {r[3]}</div>
                     <div className="big">{r[10]}<small>%</small></div>

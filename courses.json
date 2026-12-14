@@ -479,7 +479,7 @@
  },
  {
   "sem": "CSE-V",
-  "code": "SC3801",
+  "code": "SC3801-CSE",
   "title": "Mini Project",
   "instructor": "Anand Shimpi",
   "credits": 1,
@@ -487,7 +487,7 @@
  },
  {
   "sem": "CSE-V",
-  "code": "SC3222",
+  "code": "SC3222-CSE",
   "title": "PE-1 Ethical Hacking and Penetration Testing",
   "instructor": "Mahesh Patil",
   "credits": 4,
@@ -505,7 +505,7 @@
  },
  {
   "sem": "CSE-V",
-  "code": "BS3210",
+  "code": "BS3210-CSE",
   "title": "OE-1 Finance for Engineers, Designers and Professionals",
   "instructor": "Rahul Damji",
   "credits": 4,
@@ -514,7 +514,7 @@
  },
  {
   "sem": "CSE-V",
-  "code": "DOE301",
+  "code": "DOE301-CSE",
   "title": "OE-1 Human Factors & Cognitive Foundations",
   "instructor": "Prakhar Sharma",
   "credits": 4,
