@@ -410,17 +410,19 @@ async function seedRosterCsv(settingKey, filename) {
     if (!prn || !sem) continue;
     const { salt, code_hash } = await hashPasswordRecordAsync(DEFAULT_PASSWORD);
     const extra = {};
-    if (sem.startsWith('CSE-')) extra.sem = sem;
     if (row.div) extra.div = row.div;
     if (row.batch) extra.batch = row.batch;
     if (sem === 'CSE-V' && row.pe) extra.pe = row.pe.toUpperCase();
     if (sem === 'CSE-V' && row.oe) extra.oe = row.oe.toUpperCase();
     if (row.courses) extra.courses = row.courses.split('|').map(s => s.trim()).filter(Boolean);
     if (row.excludeCourses) extra.excludeCourses = row.excludeCourses.split('|').map(s => s.trim()).filter(Boolean);
+    const insertDoc = { prn, name, salt, code_hash };
+    if (sem.startsWith('CSE-')) extra.sem = sem;
+    else insertDoc.sem = sem;
     await roster.updateOne(
       { prn },
       {
-        $setOnInsert: { prn, name, sem, salt, code_hash },
+        $setOnInsert: insertDoc,
         ...(Object.keys(extra).length ? { $set: extra } : {})
       },
       { upsert: true }
