@@ -6,7 +6,7 @@ const { promisify } = require('util');
 const { MongoClient } = require('mongodb');
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
-const MONGODB_DB = process.env.MONGODB_DB || 'feedback_portal_cse';
+const MONGODB_DB = process.env.MONGODB_DB || 'feedback_portal';
 
 let client = null;
 let database = null;

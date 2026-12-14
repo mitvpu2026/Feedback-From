@@ -5,7 +5,7 @@ ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-COPY server.js db.js courses.json roster-sem1.csv roster-sem3.csv roster-sem5.csv roster-sem7.csv seed.js import-roster.js migrate.js backup.js ./
+COPY server.js db.js courses.json roster-sem3.csv roster-sem5.csv seed.js import-roster.js migrate.js backup.js ./
 COPY public ./public
 RUN mkdir -p /app/data/backups && chown -R node:node /app/data
 

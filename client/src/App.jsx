@@ -49,7 +49,7 @@ export default function App() {
 
       <div className="band">
         <div className="wrap">
-          <div className="eyebrow">School of Computing &middot; B.Tech (CSE) &middot; AY 2026&ndash;27</div>
+          <div className="eyebrow">School of Computing &middot; B.Tech (IT) &middot; AY 2026&ndash;27</div>
           <h1>Course Feedback</h1>
           <p>Rate your courses and instructors for this semester. It takes about five minutes per course.</p>
         </div>

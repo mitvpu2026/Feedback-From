@@ -272,10 +272,8 @@ export default function StudentView({ qs, me, setMe, note, setNote }) {
                 aria-invalid={invalidField === 'sem' || undefined}
               >
                 <option value="">Select semester</option>
-                <option value="I">Semester I</option>
                 <option value="III">Semester III</option>
                 <option value="V">Semester V</option>
-                <option value="VII">Semester VII</option>
               </select>
             </label>
             <div className="notice">

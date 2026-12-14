@@ -1,45 +1,158 @@
 [
-  { "sem": "I", "code": "AS1007", "title": "Calculus", "instructor": "Dr. Harshad Sakariya", "credits": 4, "type": "Theory" },
-  { "sem": "I", "code": "AS1103", "title": "Engineering Physics", "instructor": "Dr. Sanjay Sharma", "credits": 2, "type": "Theory" },
-  { "sem": "I", "code": "SE1005", "title": "Basic Electronics", "instructor": "Shraddha Athalye", "credits": 3, "type": "Theory" },
-  { "sem": "I", "code": "SC1020", "title": "Problem solving using computation", "instructor": "Sanjib Pal", "credits": 3, "type": "Theory" },
-  { "sem": "I", "code": "SE1006", "title": "Electronics Lab", "instructor": "Pooja Kumari", "credits": 1, "type": "Lab" },
-  { "sem": "I", "code": "AS1102", "title": "Engineering Physics Lab", "instructor": "Dr. Sanjay Sharma", "credits": 1, "type": "Lab" },
-  { "sem": "I", "code": "UC1101", "title": "Design Thinking", "instructor": "Aniket Supe", "credits": 3, "type": "Theory" },
-  { "sem": "I", "code": "UC1601", "title": "Health and Well Being", "instructor": "Dr. Veeranna Yempally", "credits": 2, "type": "Theory" },
-
-  { "sem": "III", "code": "AS1004", "title": "Probability, Random Variables and Statistics", "instructor": "Dr. Rakesh Kumar Meena", "credits": 3, "type": "Theory" },
-  { "sem": "III", "code": "SC2110-A", "title": "Database Management System (Div A)", "instructor": "Preethi Baligar", "credits": 3, "type": "Theory", "div": "A" },
-  { "sem": "III", "code": "SC2110-B", "title": "Database Management System (Div B)", "instructor": "Savita Hanji", "credits": 3, "type": "Theory", "div": "B" },
-  { "sem": "III", "code": "SE2181-A", "title": "Computer Architecture and Microcontroller (Div A)", "instructor": "Mr. Purushottam Kulkarni", "credits": 4, "type": "Theory", "div": "A" },
-  { "sem": "III", "code": "SE2181-B", "title": "Computer Architecture and Microcontroller (Div B)", "instructor": "Ms. Priyanka Ghatole", "credits": 4, "type": "Theory", "div": "B" },
-  { "sem": "III", "code": "SC2301-AB1", "title": "Exploratory Data Analysis and Data Visualization (Div A & Div B: B1)", "instructor": "Kalicharan", "credits": 2, "type": "Theory", "groups": ["A:B1", "A:B2", "B:B1"] },
-  { "sem": "III", "code": "SC2301-BB2", "title": "Exploratory Data Analysis and Data Visualization (Div B: B2)", "instructor": "Ashutosh Tripathi", "credits": 2, "type": "Theory", "groups": ["B:B2"] },
-  { "sem": "III", "code": "SC2143-A", "title": "Design and Analysis of Algorithms (Div A)", "instructor": "Susobhan", "credits": 4, "type": "Theory", "div": "A" },
-  { "sem": "III", "code": "SC2143-B", "title": "Design and Analysis of Algorithms (Div B)", "instructor": "Krishnendu", "credits": 4, "type": "Theory", "div": "B" },
-  { "sem": "III", "code": "SC2144-A", "title": "Design and Analysis of Algorithms Lab (Div A)", "instructor": "Susobhan", "credits": 1, "type": "Lab", "div": "A" },
-  { "sem": "III", "code": "SC2144-B", "title": "Design and Analysis of Algorithms Lab (Div B)", "instructor": "Krishnendu", "credits": 1, "type": "Lab", "div": "B" },
-  { "sem": "III", "code": "SC2036-A", "title": "Full Stack Development I (Div A)", "instructor": "Mr. Yash Ghadale", "credits": 2, "type": "Theory", "div": "A" },
-  { "sem": "III", "code": "SC2036-B", "title": "Full Stack Development I (Div B)", "instructor": "Vedika Agrawal", "credits": 2, "type": "Theory", "div": "B" },
-  { "sem": "III", "code": "SC2112-A", "title": "Database Management System Laboratory (Div A)", "instructor": "Preethi Baligar", "credits": 1, "type": "Lab", "div": "A" },
-  { "sem": "III", "code": "SC2112-B", "title": "Database Management System Laboratory (Div B)", "instructor": "Savita Hanji", "credits": 1, "type": "Lab", "div": "B" },
-  { "sem": "III", "code": "UC2201", "title": "Communication - I", "instructor": "Mr. Munin Das", "credits": 1, "type": "Theory" },
-
-  { "sem": "V", "code": "SC3202", "title": "Cryptography and network security", "instructor": "Mr. Mahesh Patil", "credits": 4, "type": "Theory" },
-  { "sem": "V", "code": "SC3411", "title": "Signal and Image Processing", "instructor": "Stuti Ahuja", "credits": 3, "type": "Theory" },
-  { "sem": "V", "code": "SC3412", "title": "Signal and Image Processing Lab", "instructor": "Mitin Chauhan", "credits": 1, "type": "Lab" },
-  { "sem": "V", "code": "SC3432", "title": "IoT and Cloud Computing", "instructor": "Mr. Chinmay Dubey", "credits": 3, "type": "Theory" },
-  { "sem": "V", "code": "SC3433", "title": "IoT and Cloud Computing Lab", "instructor": "Mr. Chinmay Dubey", "credits": 1, "type": "Lab" },
-  { "sem": "V", "code": "DOE301", "title": "Open Elective 1 (Human Factors & Cognitive Foundations)", "instructor": "Prakhar Sharma", "credits": 4, "type": "Theory", "elective": "oe" },
-  { "sem": "V", "code": "BS3210", "title": "Open Elective 1 (Finance for Engineers, Designers and Professionals)", "instructor": "Mr. Rahul Damji", "credits": 4, "type": "Theory", "elective": "oe" },
-  { "sem": "V", "code": "UC3201", "title": "Communication - 1", "instructor": "Mr. Sanketh Donthi", "credits": 2, "type": "Theory" },
-  { "sem": "V", "code": "SC3801", "title": "Mini Project", "instructor": "Mr. Anand Shimpi", "credits": 1, "type": "Lab" },
-  { "sem": "V", "code": "SC3222", "title": "PE1 (Ethical Hacking and penetration testing)", "instructor": "Mr. Mahesh Patil", "credits": 4, "type": "Theory", "elective": "pe" },
-  { "sem": "V", "code": "SC3320", "title": "PE1 (Deep Learning Architectures)", "instructor": "Shubham singh", "credits": 4, "type": "Theory", "elective": "pe" },
-
-  { "sem": "VII", "code": "SC4340", "title": "Big Data Analytics", "instructor": "Ms. Bhavika Patil", "credits": 4, "type": "Theory" },
-  { "sem": "VII", "code": "SC4441", "title": "DevOps Lab", "instructor": "Mr. Pawan kumar", "credits": 2, "type": "Lab" },
-  { "sem": "VII", "code": "SC4820", "title": "Major Project", "instructor": "Shivangi Mehta", "credits": 3, "type": "Lab" },
-  { "sem": "VII", "code": "SC3321", "title": "NLP and LLM", "instructor": "Shubham singh", "credits": 4, "type": "Theory" },
-  { "sem": "VII", "code": "SC4366", "title": "Gen AI models and Applications", "instructor": "Nikhil Kumar", "credits": 4, "type": "Theory" }
+ {
+  "sem": "III",
+  "code": "SE2191",
+  "title": "Digital Logic and Computer Architecture",
+  "instructor": "Amit Kumar Chanchal",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "III",
+  "code": "SC2110",
+  "title": "Database Management Systems",
+  "instructor": "Yash Ghadale",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "III",
+  "code": "AS2007",
+  "title": "Engineering Mathematics",
+  "instructor": "Arpita Mandal",
+  "credits": 4,
+  "type": "Theory"
+ },
+ {
+  "sem": "III",
+  "code": "AS2008",
+  "title": "Discrete Mathematics",
+  "instructor": "Arindam Sarkar",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "III",
+  "code": "SC2023",
+  "title": "Python for Data Science",
+  "instructor": "Nikhil Kumar",
+  "credits": 3,
+  "type": "Lab"
+ },
+ {
+  "sem": "III",
+  "code": "SE2291",
+  "title": "Digital Logic and Computer Architecture Lab",
+  "instructor": "Amit Kumar Chanchal",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "III",
+  "code": "SC2112",
+  "title": "Database Management Systems Lab",
+  "instructor": "Yash Ghadale",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "V",
+  "code": "SC3110",
+  "title": "Database Management Systems",
+  "instructor": "Yash Ghadale",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "V",
+  "code": "SC3211",
+  "title": "Cyber Security",
+  "instructor": "Anish Tiwary",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "V",
+  "code": "SC3311",
+  "title": "Machine Learning",
+  "instructor": "Krishnendu Jana",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "V",
+  "code": "SC3222",
+  "title": "PE-1 Ethical Hacking and Penetration Testing",
+  "instructor": "Mahesh Patil",
+  "credits": 4,
+  "type": "Theory",
+  "elective": "pe"
+ },
+ {
+  "sem": "V",
+  "code": "SC3320",
+  "title": "PE-1 Deep Learning Architectures",
+  "instructor": "Shubham Singh",
+  "credits": 4,
+  "type": "Theory",
+  "elective": "pe"
+ },
+ {
+  "sem": "V",
+  "code": "BS3210",
+  "title": "OE-1 Finance for Engineers, Designers and Professionals",
+  "instructor": "Rahul Damji",
+  "credits": 4,
+  "type": "Theory",
+  "elective": "oe"
+ },
+ {
+  "sem": "V",
+  "code": "DOE301",
+  "title": "OE-1 Human Factors & Cognitive Foundations",
+  "instructor": "Prakhar Sharma",
+  "credits": 4,
+  "type": "Theory",
+  "elective": "oe"
+ },
+ {
+  "sem": "V",
+  "code": "SC3444",
+  "title": "PE-2 MLOps and DevOps",
+  "instructor": "Pawan Kumar",
+  "credits": 4,
+  "type": "Theory"
+ },
+ {
+  "sem": "V",
+  "code": "SC3215",
+  "title": "Cyber Security Practice and Tools",
+  "instructor": "Dhanraj Dhandargi",
+  "credits": 2,
+  "type": "Lab"
+ },
+ {
+  "sem": "V",
+  "code": "SC3313",
+  "title": "Machine Learning Lab",
+  "instructor": "Krishnendu Jana",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "V",
+  "code": "SC3112",
+  "title": "Database Management Systems Lab",
+  "instructor": "Yash Ghadale",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "V",
+  "code": "SC3801",
+  "title": "Mini Project",
+  "instructor": "Amit Kumar Chanchal",
+  "credits": 1,
+  "type": "Lab"
+ }
 ]
