@@ -67,7 +67,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '20kb' }));
 app.use('/api', (req, res, next) => {
   bump('api:' + req.ip);
-  if (over('api:' + req.ip, 10000)) return res.status(429).json({ error: 'Too many requests. Please wait a few minutes.' });
+  if (over('api:' + req.ip, 25000)) return res.status(429).json({ error: 'Too many requests. Please wait a few minutes.' });
   next();
 });
 
