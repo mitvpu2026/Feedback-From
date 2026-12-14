@@ -140,13 +140,24 @@ async function getAdminAuth() {
 }
 
 /* ---------- student ---------- */
+function studentCourses(u) {
+  return COURSES.filter(c => {
+    if (c.sem !== u.sem) return false;
+    if (u.sem === 'CSE-V') {
+      if (c.electiveGroup === 'PE' && u.pe) return c.code === u.pe;
+      if (c.electiveGroup === 'OE' && u.oe) return c.code === u.oe;
+    }
+    return true;
+  });
+}
+
 async function me(u) {
   const subs = await col().submissions.find({ prn: u.prn }, { projection: { course: 1 } }).toArray();
   return {
     prn: u.prn,
     name: u.name || '',
     sem: u.sem,
-    courses: COURSES.filter(c => c.sem === u.sem),
+    courses: studentCourses(u),
     done: subs.map(r => r.course),
     closed: (await getSetting('closed')) === '1'
   };
@@ -177,8 +188,9 @@ app.post('/api/login', ah(async (req, res) => {
     return res.status(401).json({ error: 'Invalid PRN or password.' });
   }
 
-  const t = await start(req, res, 'sid', { prn: row.prn, name: row.name || '', sem: row.sem }, 60 * 60e3);
-  res.json({ ...(await me({ prn: row.prn, name: row.name || '', sem: row.sem })), token: t });
+  const userSession = { prn: row.prn, name: row.name || '', sem: row.sem, pe: row.pe || '', oe: row.oe || '' };
+  const t = await start(req, res, 'sid', userSession, 60 * 60e3);
+  res.json({ ...(await me(userSession)), token: t });
 }));
 
 app.post('/api/logout', (req, res) => { end(req, res, 'sid'); res.json({ ok: true }); });
@@ -188,7 +200,7 @@ app.get('/api/me', auth('sid'), ah(async (req, res) => res.json(await me(req.use
 app.post('/api/submit', auth('sid'), ah(async (req, res) => {
   if ((await getSetting('closed')) === '1') return res.status(403).json({ error: 'The feedback window is closed.' });
   const { course, answers, comment } = req.body || {};
-  const c = COURSES.find(c => c.code === course && c.sem === req.user.sem);
+  const c = studentCourses(req.user).find(c => c.code === course);
   if (!c) return res.status(400).json({ error: 'Invalid course.' });
   if (!Array.isArray(answers) || answers.length !== NQ || !answers.every(a => Number.isInteger(a) && a >= 1 && a <= 5))
     return res.status(400).json({ error: 'Answer all questions with a rating from 1 to 5.' });
@@ -222,7 +234,7 @@ async function summary() {
     roster.aggregate([{ $group: { _id: '$sem', n: { $sum: 1 } } }]).toArray(),
     submissions.aggregate([{ $group: { _id: '$course', n: { $sum: 1 } } }]).toArray(),
     ratings.find({}, { projection: { course: 1, answers: 1 } }).toArray(),
-    roster.find({}, { projection: { prn: 1, name: 1, sem: 1 } }).sort({ sem: 1, prn: 1 }).toArray(),
+    roster.find({}, { projection: { prn: 1, name: 1, sem: 1, pe: 1, oe: 1 } }).sort({ sem: 1, prn: 1 }).toArray(),
     submissions.find({}, { projection: { prn: 1 } }).toArray()
   ]);
 
@@ -231,10 +243,18 @@ async function summary() {
   const byCourse = {};
   for (const r of ratingDocs) (byCourse[r.course] ||= []).push(Array.isArray(r.answers) ? r.answers : JSON.parse(r.answers));
 
+  const courseRosterCount = {};
+  for (const r of rosterDocs) {
+    for (const sc of studentCourses(r)) {
+      const key = `${sc.sem}|${sc.code}`;
+      courseRosterCount[key] = (courseRosterCount[key] || 0) + 1;
+    }
+  }
+
   const P = [['Semester', 'Course Code', 'Course', 'Instructor', 'Total Students', 'Filled', 'Pending', 'Fill %']];
   const S = [['Semester', 'Course Code', 'Course', 'Instructor', 'Responses', ...CATS.map(c => `${c.k} ${c.name} %`), 'Overall % (weighted)']];
   for (const c of COURSES) {
-    const t = tot[c.sem] || 0, f = filled[c.code] || 0, R = byCourse[c.code] || [], n = R.length;
+    const t = courseRosterCount[`${c.sem}|${c.code}`] ?? (tot[c.sem] || 0), f = filled[c.code] || 0, R = byCourse[c.code] || [], n = R.length;
     P.push([c.sem, c.code, c.title, c.instructor, t, f, Math.max(t - f, 0), t ? f1(f / t * 100) : '0.0']);
     const hide = !closed ? 'After window closes' : n < MIN ? 'No responses' : null;
     if (hide) { S.push([c.sem, c.code, c.title, c.instructor, n, ...CATS.map(() => hide), hide]); continue; }
@@ -258,7 +278,7 @@ async function summary() {
   const subCounts = {}; for (const s of subDocs) subCounts[s.prn] = (subCounts[s.prn] || 0) + 1;
   const students = rosterDocs.map(r => {
     const submitted = subCounts[r.prn] || 0;
-    const totalCourses = courseCnt[r.sem] || 0;
+    const totalCourses = r.sem === 'CSE-V' && (r.pe || r.oe) ? studentCourses(r).length : (courseCnt[r.sem] || 0);
     const status = submitted >= totalCourses && totalCourses > 0 ? 'Completed' : submitted > 0 ? 'In progress' : 'Not started';
     return [r.prn, r.name || '\u2014', r.sem, `${submitted} / ${totalCourses}`, status];
   });
@@ -361,15 +381,23 @@ async function seedRosterCsv(settingKey, filename) {
   if (!fs.existsSync(csvPath)) return;
   const lines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(1);
   for (const l of lines) {
-    const [rawPrn, rawName, rawSem] = l.split(',').map(x => x.trim());
+    const [rawPrn, rawName, rawSem, rawPe, rawOe] = l.split(',').map(x => x.trim());
     const prn = (rawPrn || '').toLowerCase();
     const name = (rawName || '').replace(/\s+/g, ' ').slice(0, 80);
     const sem = (rawSem || '').toUpperCase();
+    const pe = (rawPe || '').toUpperCase();
+    const oe = (rawOe || '').toUpperCase();
     if (!prn || !sem) continue;
     const { salt, code_hash } = await hashPasswordRecordAsync(DEFAULT_PASSWORD);
+    const electiveFields = {};
+    if (sem === 'CSE-V' && pe) electiveFields.pe = pe;
+    if (sem === 'CSE-V' && oe) electiveFields.oe = oe;
     await roster.updateOne(
       { prn },
-      { $setOnInsert: { prn, name, sem, salt, code_hash } },
+      {
+        $setOnInsert: { prn, name, sem, salt, code_hash },
+        ...(Object.keys(electiveFields).length ? { $set: electiveFields } : {})
+      },
       { upsert: true }
     );
   }
@@ -392,6 +420,7 @@ async function seedDefaultRoster() {
   await seedRosterCsv('sem3_roster_imported', 'roster-sem3.csv');
   await seedRosterCsv('sem5_roster_imported', 'roster-sem5.csv');
   await seedRosterCsv('ece_sem3_roster_imported', 'roster-ece-sem3.csv');
+  await seedRosterCsv('cse_sem5_roster_imported', 'roster-cse-sem5.csv');
   await backfillEmptyPasswords();
 }
 

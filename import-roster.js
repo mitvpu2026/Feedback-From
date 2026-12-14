@@ -7,9 +7,10 @@ const file = process.argv[2], reset = process.argv.includes('--reset');
 if (!file) { console.error('Usage: node import-roster.js roster.csv [--reset]'); process.exit(1); }
 const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 const header = (lines[0] || '').toLowerCase().replace(/\s+/g, '');
-const hasName = header === 'prn,name,sem';
+const hasElectives = header === 'prn,name,sem,pe,oe';
+const hasName = header === 'prn,name,sem' || hasElectives;
 if (!hasName && header !== 'prn,sem') {
-  console.error('First line must be: prn,sem or prn,name,sem');
+  console.error('First line must be: prn,sem, prn,name,sem, or prn,name,sem,pe,oe');
   process.exit(1);
 }
 
@@ -24,6 +25,8 @@ if (!hasName && header !== 'prn,sem') {
     const prn = (parts[0] || '').toLowerCase();
     const name = hasName ? (parts[1] || '').replace(/\s+/g, ' ').slice(0, 80) : '';
     const s = (hasName ? parts[2] : parts[1]) || '';
+    const pe = hasElectives && s === 'CSE-V' ? (parts[3] || '').toUpperCase() : '';
+    const oe = hasElectives && s === 'CSE-V' ? (parts[4] || '').toUpperCase() : '';
     if (!/^[a-z0-9._@-]{3,40}$/.test(prn) || !sems.has(s)) { bad++; console.error('Skipped invalid row: ' + l); continue; }
     const existing = await roster.findOne({ prn }, { projection: { _id: 1 } });
     if (existing && !reset) { skipped++; continue; }
@@ -31,7 +34,7 @@ if (!hasName && header !== 'prn,sem') {
     const { salt, code_hash } = hashPasswordRecord(code);
     await roster.updateOne(
       { prn },
-      { $set: { prn, name, sem: s, salt, code_hash } },
+      { $set: { prn, name, sem: s, ...(pe ? { pe } : {}), ...(oe ? { oe } : {}), salt, code_hash } },
       { upsert: true }
     );
     out.push(`${prn},${s},${code}`);

@@ -210,5 +210,97 @@
   "instructor": "Chinmay Dubey",
   "credits": 1,
   "type": "Lab"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3202",
+  "title": "Cryptography and Network Security",
+  "instructor": "Mahesh Patil",
+  "credits": 4,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3411",
+  "title": "Signal and Image Processing",
+  "instructor": "Stuti Ahuja",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3412",
+  "title": "Signal and Image Processing Lab",
+  "instructor": "Mitin Chauhan",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3432",
+  "title": "IoT and Cloud Computing",
+  "instructor": "Chinmay Dubey",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3433",
+  "title": "IoT and Cloud Computing Lab",
+  "instructor": "Chinmay Dubey",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "UC3201",
+  "title": "Communication - I",
+  "instructor": "Sanketh Donthi",
+  "credits": 2,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3801",
+  "title": "Mini Project",
+  "instructor": "Anand Shimpi",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3222",
+  "title": "PE-1 Ethical Hacking and Penetration Testing",
+  "instructor": "Mahesh Patil",
+  "credits": 4,
+  "type": "Theory",
+  "electiveGroup": "PE"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "SC3320",
+  "title": "PE-1 Deep Learning Architectures",
+  "instructor": "Shubham Singh",
+  "credits": 4,
+  "type": "Theory",
+  "electiveGroup": "PE"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "BS3210",
+  "title": "OE-1 Finance for Engineers, Designers and Professionals",
+  "instructor": "Rahul Damji",
+  "credits": 4,
+  "type": "Theory",
+  "electiveGroup": "OE"
+ },
+ {
+  "sem": "CSE-V",
+  "code": "DOE301",
+  "title": "OE-1 Human Factors & Cognitive Foundations",
+  "instructor": "Prakhar Sharma",
+  "credits": 4,
+  "type": "Theory",
+  "electiveGroup": "OE"
  }
 ]
