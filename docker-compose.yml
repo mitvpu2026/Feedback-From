@@ -37,17 +37,20 @@ services:
       - no-new-privileges:true
 
   lb:
-    image: nginx:alpine
+    build: .
+    command: ["node", "lb.js"]
     restart: unless-stopped
     ports:
-      - "3000:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - "3000:8080"
+    environment:
+      PORT: 8080
+      UPSTREAM_HOST: app
+      UPSTREAM_PORT: 3000
     depends_on:
       app:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz | grep -q '\"ok\":true'"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 3
