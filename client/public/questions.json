@@ -1,0 +1,115 @@
+{
+ "cats": [
+  {
+   "k": "A",
+   "name": "Regularity and Punctuality",
+   "w": 10
+  },
+  {
+   "k": "B",
+   "name": "Planning and Delivery",
+   "w": 25
+  },
+  {
+   "k": "C",
+   "name": "Effectiveness",
+   "w": 30
+  },
+  {
+   "k": "D",
+   "name": "Assessment",
+   "w": 25
+  },
+  {
+   "k": "E",
+   "name": "Additional Support",
+   "w": 10
+  }
+ ],
+ "q": [
+  [
+   "0",
+   "I am attending the course with great interest and commitment."
+  ],
+  [
+   "A",
+   "The course instructor is regular to his / her classes."
+  ],
+  [
+   "A",
+   "The course instructor is always on time or before time to class."
+  ],
+  [
+   "B",
+   "The course instructor engages the class for the entire duration of the class."
+  ],
+  [
+   "B",
+   "The course instructor is well prepared for the class."
+  ],
+  [
+   "B",
+   "The delivery is as per the course plan and the curriculum."
+  ],
+  [
+   "B",
+   "The pace of teaching and communication allowed me to grasp the subject."
+  ],
+  [
+   "B",
+   "The instructor uses teaching aids and tools during class."
+  ],
+  [
+   "C",
+   "The classes engaged by the course instructor are interesting."
+  ],
+  [
+   "C",
+   "The course instructor engages the students actively during the class."
+  ],
+  [
+   "C",
+   "The course instructor gives good explanation with relevant examples."
+  ],
+  [
+   "C",
+   "The course instructor takes additional efforts for better understanding."
+  ],
+  [
+   "C",
+   "The course instructor allows students to ask questions and clears doubts."
+  ],
+  [
+   "C",
+   "The course motivated me to engage in independent learning beyond classroom instruction."
+  ],
+  [
+   "D",
+   "The instructor has explained the assessment criteria clearly and follows the same."
+  ],
+  [
+   "D",
+   "The instructor gives interesting assignments for better understanding."
+  ],
+  [
+   "D",
+   "The instructor gives useful feedback for my assignments to help me understand."
+  ],
+  [
+   "D",
+   "The instructor discusses my performance in minor examinations with me and helps me perform better."
+  ],
+  [
+   "D",
+   "The assessment by the instructor is fair and transparent."
+  ],
+  [
+   "E",
+   "The course teacher is available for doubts clearing and academic support after class hours."
+  ],
+  [
+   "E",
+   "The course instructor gives enough reading materials and reference materials in support of the classes."
+  ]
+ ]
+}
