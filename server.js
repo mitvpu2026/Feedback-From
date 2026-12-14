@@ -141,8 +141,16 @@ async function getAdminAuth() {
 
 /* ---------- student ---------- */
 function studentCourses(u) {
+  const div = u.div || '';
+  const batch = u.batch || '';
+  const only = Array.isArray(u.courses) && u.courses.length ? new Set(u.courses) : null;
+  const exclude = Array.isArray(u.excludeCourses) && u.excludeCourses.length ? new Set(u.excludeCourses) : null;
   return COURSES.filter(c => {
     if (c.sem !== u.sem) return false;
+    if (only) return only.has(c.code);
+    if (exclude && exclude.has(c.code)) return false;
+    if (c.div && div && c.div !== div) return false;
+    if (c.groups && div && batch && !c.groups.includes(`${div}:${batch}`)) return false;
     if (u.sem === 'CSE-V') {
       if (c.electiveGroup === 'PE' && u.pe) return c.code === u.pe;
       if (c.electiveGroup === 'OE' && u.oe) return c.code === u.oe;
@@ -188,7 +196,17 @@ app.post('/api/login', ah(async (req, res) => {
     return res.status(401).json({ error: 'Invalid PRN or password.' });
   }
 
-  const userSession = { prn: row.prn, name: row.name || '', sem: row.sem, pe: row.pe || '', oe: row.oe || '' };
+  const userSession = {
+    prn: row.prn,
+    name: row.name || '',
+    sem: row.sem,
+    div: row.div || '',
+    batch: row.batch || '',
+    pe: row.pe || '',
+    oe: row.oe || '',
+    courses: Array.isArray(row.courses) ? row.courses : [],
+    excludeCourses: Array.isArray(row.excludeCourses) ? row.excludeCourses : []
+  };
   const t = await start(req, res, 'sid', userSession, 60 * 60e3);
   res.json({ ...(await me(userSession)), token: t });
 }));
@@ -234,7 +252,7 @@ async function summary() {
     roster.aggregate([{ $group: { _id: '$sem', n: { $sum: 1 } } }]).toArray(),
     submissions.aggregate([{ $group: { _id: '$course', n: { $sum: 1 } } }]).toArray(),
     ratings.find({}, { projection: { course: 1, answers: 1 } }).toArray(),
-    roster.find({}, { projection: { prn: 1, name: 1, sem: 1, pe: 1, oe: 1 } }).sort({ sem: 1, prn: 1 }).toArray(),
+    roster.find({}, { projection: { prn: 1, name: 1, sem: 1, div: 1, batch: 1, pe: 1, oe: 1, courses: 1, excludeCourses: 1 } }).sort({ sem: 1, prn: 1 }).toArray(),
     submissions.find({}, { projection: { prn: 1 } }).toArray()
   ]);
 
@@ -278,7 +296,7 @@ async function summary() {
   const subCounts = {}; for (const s of subDocs) subCounts[s.prn] = (subCounts[s.prn] || 0) + 1;
   const students = rosterDocs.map(r => {
     const submitted = subCounts[r.prn] || 0;
-    const totalCourses = r.sem === 'CSE-V' && (r.pe || r.oe) ? studentCourses(r).length : (courseCnt[r.sem] || 0);
+    const totalCourses = r.sem.startsWith('CSE-') ? studentCourses(r).length : (courseCnt[r.sem] || 0);
     const status = submitted >= totalCourses && totalCourses > 0 ? 'Completed' : submitted > 0 ? 'In progress' : 'Not started';
     return [r.prn, r.name || '\u2014', r.sem, `${submitted} / ${totalCourses}`, status];
   });
@@ -379,24 +397,31 @@ async function seedRosterCsv(settingKey, filename) {
   if ((await settings.findOne({ k: settingKey }))?.v === '1') return;
   const csvPath = path.join(__dirname, filename);
   if (!fs.existsSync(csvPath)) return;
-  const lines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(1);
+  const rawLines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (rawLines.length < 2) return;
+  const cols = rawLines[0].split(',').map(h => h.trim());
+  const lines = rawLines.slice(1);
   for (const l of lines) {
-    const [rawPrn, rawName, rawSem, rawPe, rawOe] = l.split(',').map(x => x.trim());
-    const prn = (rawPrn || '').toLowerCase();
-    const name = (rawName || '').replace(/\s+/g, ' ').slice(0, 80);
-    const sem = (rawSem || '').toUpperCase();
-    const pe = (rawPe || '').toUpperCase();
-    const oe = (rawOe || '').toUpperCase();
+    const parts = l.split(',').map(x => x.trim());
+    const row = Object.fromEntries(cols.map((k, i) => [k, parts[i] || '']));
+    const prn = (row.prn || '').toLowerCase();
+    const name = (row.name || '').replace(/\s+/g, ' ').slice(0, 80);
+    const sem = (row.sem || '').toUpperCase();
     if (!prn || !sem) continue;
     const { salt, code_hash } = await hashPasswordRecordAsync(DEFAULT_PASSWORD);
-    const electiveFields = {};
-    if (sem === 'CSE-V' && pe) electiveFields.pe = pe;
-    if (sem === 'CSE-V' && oe) electiveFields.oe = oe;
+    const extra = {};
+    if (sem.startsWith('CSE-')) extra.sem = sem;
+    if (row.div) extra.div = row.div;
+    if (row.batch) extra.batch = row.batch;
+    if (sem === 'CSE-V' && row.pe) extra.pe = row.pe.toUpperCase();
+    if (sem === 'CSE-V' && row.oe) extra.oe = row.oe.toUpperCase();
+    if (row.courses) extra.courses = row.courses.split('|').map(s => s.trim()).filter(Boolean);
+    if (row.excludeCourses) extra.excludeCourses = row.excludeCourses.split('|').map(s => s.trim()).filter(Boolean);
     await roster.updateOne(
       { prn },
       {
         $setOnInsert: { prn, name, sem, salt, code_hash },
-        ...(Object.keys(electiveFields).length ? { $set: electiveFields } : {})
+        ...(Object.keys(extra).length ? { $set: extra } : {})
       },
       { upsert: true }
     );
@@ -420,7 +445,10 @@ async function seedDefaultRoster() {
   await seedRosterCsv('sem3_roster_imported', 'roster-sem3.csv');
   await seedRosterCsv('sem5_roster_imported', 'roster-sem5.csv');
   await seedRosterCsv('ece_sem3_roster_imported', 'roster-ece-sem3.csv');
-  await seedRosterCsv('cse_sem5_roster_imported', 'roster-cse-sem5.csv');
+  await seedRosterCsv('cse_sem1_v2_imported', 'roster-cse-sem1.csv');
+  await seedRosterCsv('cse_sem3_v2_imported', 'roster-cse-sem3.csv');
+  await seedRosterCsv('cse_sem5_v2_imported', 'roster-cse-sem5.csv');
+  await seedRosterCsv('cse_sem7_v2_imported', 'roster-cse-sem7.csv');
   await backfillEmptyPasswords();
 }
 
