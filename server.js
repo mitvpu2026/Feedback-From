@@ -151,10 +151,6 @@ function studentCourses(u) {
     if (exclude && exclude.has(c.code)) return false;
     if (c.div && div && c.div !== div) return false;
     if (c.groups && div && batch && !c.groups.includes(`${div}:${batch}`)) return false;
-    if (u.sem === 'CSE-V') {
-      if (c.electiveGroup === 'PE' && u.pe) return c.code === u.pe;
-      if (c.electiveGroup === 'OE' && u.oe) return c.code === u.oe;
-    }
     return true;
   });
 }
@@ -296,7 +292,7 @@ async function summary() {
   const subCounts = {}; for (const s of subDocs) subCounts[s.prn] = (subCounts[s.prn] || 0) + 1;
   const students = rosterDocs.map(r => {
     const submitted = subCounts[r.prn] || 0;
-    const totalCourses = r.sem.startsWith('CSE-') ? studentCourses(r).length : (courseCnt[r.sem] || 0);
+    const totalCourses = r.sem === 'CSE-I' ? studentCourses(r).length : (courseCnt[r.sem] || 0);
     const status = submitted >= totalCourses && totalCourses > 0 ? 'Completed' : submitted > 0 ? 'In progress' : 'Not started';
     return [r.prn, r.name || '\u2014', r.sem, `${submitted} / ${totalCourses}`, status];
   });
