@@ -448,7 +448,7 @@ async function seedDefaultRoster() {
   await seedRosterCsv('sem5_roster_imported', 'roster-sem5.csv');
   await seedRosterCsv('ece_sem3_roster_imported', 'roster-ece-sem3.csv');
   await seedRosterCsv('cse_sem1_v2_imported', 'roster-cse-sem1.csv');
-  await seedRosterCsv('cse_sem3_v2_imported', 'roster-cse-sem3.csv');
+  await seedRosterCsv('cse_sem3_v3_imported', 'roster-cse-sem3.csv');
   await seedRosterCsv('cse_sem5_v2_imported', 'roster-cse-sem5.csv');
   await seedRosterCsv('cse_sem7_v2_imported', 'roster-cse-sem7.csv');
   await backfillEmptyPasswords();

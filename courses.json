@@ -276,60 +276,112 @@
   "type": "Theory"
  },
  {
-  "sem": "CSE-III",
-  "code": "AS1004",
-  "title": "Probability, Random Variables and Statistics",
+  "sem": "CSE-III-A",
+  "code": "AS1004-A",
+  "title": "Probability, Random Variables and Statistics (Div A)",
   "instructor": "Dr. Rakesh Kumar Meena",
   "credits": 3,
   "type": "Theory"
  },
  {
-  "sem": "CSE-III",
+  "sem": "CSE-III-A",
   "code": "SC2110-A",
   "title": "Database Management System (Div A)",
   "instructor": "Preethi Baligar",
   "credits": 3,
-  "type": "Theory",
-  "div": "A"
+  "type": "Theory"
  },
  {
-  "sem": "CSE-III",
-  "code": "SC2110-B",
-  "title": "Database Management System (Div B)",
-  "instructor": "Savita Hanji",
-  "credits": 3,
-  "type": "Theory",
-  "div": "B"
- },
- {
-  "sem": "CSE-III",
+  "sem": "CSE-III-A",
   "code": "SE2181-A",
   "title": "Computer Architecture and Microcontroller (Div A)",
   "instructor": "Mr. Purushottam Kulkarni",
   "credits": 4,
-  "type": "Theory",
-  "div": "A"
+  "type": "Theory"
  },
  {
-  "sem": "CSE-III",
+  "sem": "CSE-III-A",
+  "code": "SC2301-A",
+  "title": "Exploratory Data Analysis and Data Visualization (Div A)",
+  "instructor": "Kalicharan",
+  "credits": 2,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-III-A",
+  "code": "SC2143-A",
+  "title": "Design and Analysis of Algorithms (Div A)",
+  "instructor": "Susobhan",
+  "credits": 4,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-III-A",
+  "code": "SC2144-A",
+  "title": "Design and Analysis of Algorithms Lab (Div A)",
+  "instructor": "Susobhan",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "CSE-III-A",
+  "code": "SC2036-A",
+  "title": "Full Stack Development I (Div A)",
+  "instructor": "Mr. Yash Ghadale",
+  "credits": 2,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-III-A",
+  "code": "SC2112-A",
+  "title": "Database Management System Laboratory (Div A)",
+  "instructor": "Preethi Baligar",
+  "credits": 1,
+  "type": "Lab"
+ },
+ {
+  "sem": "CSE-III-A",
+  "code": "UC2201-A",
+  "title": "Communication - I (Div A)",
+  "instructor": "Mr. Munin Das",
+  "credits": 1,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-III-B",
+  "code": "AS1004-B",
+  "title": "Probability, Random Variables and Statistics (Div B)",
+  "instructor": "Dr. Rakesh Kumar Meena",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-III-B",
+  "code": "SC2110-B",
+  "title": "Database Management System (Div B)",
+  "instructor": "Savita Hanji",
+  "credits": 3,
+  "type": "Theory"
+ },
+ {
+  "sem": "CSE-III-B",
   "code": "SE2181-B",
   "title": "Computer Architecture and Microcontroller (Div B)",
   "instructor": "Ms. Priyanka Ghatole",
   "credits": 4,
-  "type": "Theory",
-  "div": "B"
+  "type": "Theory"
  },
  {
-  "sem": "CSE-III",
-  "code": "SC2301-AB1",
-  "title": "Exploratory Data Analysis and Data Visualization (Div A & Div B: B1)",
+  "sem": "CSE-III-B",
+  "code": "SC2301-BB1",
+  "title": "Exploratory Data Analysis and Data Visualization (Div B: B1)",
   "instructor": "Kalicharan",
   "credits": 2,
   "type": "Theory",
-  "groups": ["A:B1", "A:B2", "B:B1"]
+  "groups": ["B:B1"]
  },
  {
-  "sem": "CSE-III",
+  "sem": "CSE-III-B",
   "code": "SC2301-BB2",
   "title": "Exploratory Data Analysis and Data Visualization (Div B: B2)",
   "instructor": "Ashutosh Tripathi",
@@ -338,81 +390,41 @@
   "groups": ["B:B2"]
  },
  {
-  "sem": "CSE-III",
-  "code": "SC2143-A",
-  "title": "Design and Analysis of Algorithms (Div A)",
-  "instructor": "Susobhan",
-  "credits": 4,
-  "type": "Theory",
-  "div": "A"
- },
- {
-  "sem": "CSE-III",
+  "sem": "CSE-III-B",
   "code": "SC2143-B",
   "title": "Design and Analysis of Algorithms (Div B)",
   "instructor": "Krishnendu",
   "credits": 4,
-  "type": "Theory",
-  "div": "B"
+  "type": "Theory"
  },
  {
-  "sem": "CSE-III",
-  "code": "SC2144-A",
-  "title": "Design and Analysis of Algorithms Lab (Div A)",
-  "instructor": "Susobhan",
-  "credits": 1,
-  "type": "Lab",
-  "div": "A"
- },
- {
-  "sem": "CSE-III",
+  "sem": "CSE-III-B",
   "code": "SC2144-B",
   "title": "Design and Analysis of Algorithms Lab (Div B)",
   "instructor": "Krishnendu",
   "credits": 1,
-  "type": "Lab",
-  "div": "B"
+  "type": "Lab"
  },
  {
-  "sem": "CSE-III",
-  "code": "SC2036-A",
-  "title": "Full Stack Development I (Div A)",
-  "instructor": "Mr. Yash Ghadale",
-  "credits": 2,
-  "type": "Theory",
-  "div": "A"
- },
- {
-  "sem": "CSE-III",
+  "sem": "CSE-III-B",
   "code": "SC2036-B",
   "title": "Full Stack Development I (Div B)",
   "instructor": "Vedika Agrawal",
   "credits": 2,
-  "type": "Theory",
-  "div": "B"
+  "type": "Theory"
  },
  {
-  "sem": "CSE-III",
-  "code": "SC2112-A",
-  "title": "Database Management System Laboratory (Div A)",
-  "instructor": "Preethi Baligar",
-  "credits": 1,
-  "type": "Lab",
-  "div": "A"
- },
- {
-  "sem": "CSE-III",
+  "sem": "CSE-III-B",
   "code": "SC2112-B",
   "title": "Database Management System Laboratory (Div B)",
   "instructor": "Savita Hanji",
   "credits": 1,
-  "type": "Lab",
-  "div": "B"
+  "type": "Lab"
  },
  {
-  "sem": "CSE-III",
-  "code": "UC2201",
-  "title": "Communication - I",
+  "sem": "CSE-III-B",
+  "code": "UC2201-B",
+  "title": "Communication - I (Div B)",
   "instructor": "Mr. Munin Das",
   "credits": 1,
   "type": "Theory"
